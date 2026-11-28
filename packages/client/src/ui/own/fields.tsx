@@ -9,9 +9,23 @@ export interface Checks<T> {
 }
 
 /** A labelled field in an editor's grid; `wide` spans both columns. */
-export function Field({ label, wide, children }: Readonly<{ label: string; wide?: boolean; children: ReactNode }>) {
+export function Field({
+  label,
+  wide,
+  group,
+  children,
+}: Readonly<{ label: string; wide?: boolean; group?: boolean; children: ReactNode }>) {
+  const span = wide ? 'col-span-2' : '';
+  // Several controls under one heading: a group, so a click on the heading presses none of them.
+  if (group)
+    return (
+      <div role="group" aria-label={label} className={`flex flex-col gap-1 ${span}`}>
+        <span className="font-display text-xs tracking-wider text-muted-foreground select-none">{label}</span>
+        {children}
+      </div>
+    );
   return (
-    <Label className={`flex-col items-stretch gap-1 ${wide ? 'col-span-2' : ''}`}>
+    <Label className={`flex-col items-stretch gap-1 ${span}`}>
       {label}
       {children}
     </Label>

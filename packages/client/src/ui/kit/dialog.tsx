@@ -63,8 +63,11 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
-        <span data-window-controls="" className="absolute top-3 right-3 flex items-center gap-0.5">
+        {/* First and sticky: the close button stays in reach however far a long dialog scrolls. */}
+        <span
+          data-window-controls=""
+          className="sticky top-0 z-10 -mt-1 -mr-2 -mb-9 flex items-center gap-0.5 self-end rounded-md bg-popover/90"
+        >
           <WindowButtons collapsed={frame.collapsed} onToggle={frame.toggle} />
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -75,6 +78,7 @@ function DialogContent({
             <XIcon />
           </DialogPrimitive.Close>
         </span>
+        {children}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

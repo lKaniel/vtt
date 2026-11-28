@@ -137,7 +137,7 @@ function EffectEditor({ value, update, id, onClose }: Readonly<SheetProps & { id
   return (
     <Dialog open={!!effect} onOpenChange={(o) => !o && onClose()}>
       {effect && (
-        <DialogContent>
+        <DialogContent className="w-[min(620px,calc(100vw-32px))]">
           <DialogTitle>Effect: {effect.name}</DialogTitle>
           <DialogDescription>{t('effectsTab.changesSaveAsYou')}</DialogDescription>
           <EffectForm key={effect.id} effect={effect} onSave={(e) => update((d) => setEffect(d, e), false)} />

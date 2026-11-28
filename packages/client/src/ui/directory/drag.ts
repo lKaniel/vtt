@@ -26,3 +26,14 @@ export function moveOf(e: React.DragEvent, list: string): DocRef[] | undefined {
     return undefined;
   }
 }
+
+/** How near the top or bottom of a scrolling list (px) a drag starts scrolling it, and how far each step goes. */
+const EDGE = 48;
+const STEP = 16;
+
+/** How far a list should scroll while something is dragged at `y` over it: up near its top, down near its bottom, else 0. */
+export function edgeScroll(box: { top: number; bottom: number }, y: number): number {
+  if (y < box.top + EDGE) return -Math.ceil((STEP * (box.top + EDGE - y)) / EDGE);
+  if (y > box.bottom - EDGE) return Math.ceil((STEP * (y - box.bottom + EDGE)) / EDGE);
+  return 0;
+}

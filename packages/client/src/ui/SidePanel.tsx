@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from './kit/tabs.tsx';
 import { Window } from './kit/window.tsx';
 import type { Size } from './kit/window-stack.ts';
 import { PLAYER_TABS, TAB_ICONS, TABS, type Tab } from './panel-tabs.ts';
+import { usePanelWidth } from './panel-width.ts';
 
 // The side panel down the right edge (Foundry's sidebar): the log and the
 // lists in tabs, folded into a strip of tab icons, and any tab popped out
@@ -69,9 +70,11 @@ function DeskPanel({ session }: Readonly<{ session: Session }>) {
   const { tabs, shown, pick } = usePanelTabs(session, tab, setTab, () => setOpen(true));
   const fold = <FoldButton open={open} onClick={() => setOpen(!open)} />;
   const popOut = () => !popped.includes(shown) && setPopped([...popped, shown]);
+  const resize = usePanelWidth();
   return (
     <>
       <aside className={`chat frame${open ? '' : ' closed'}`}>
+        {open && <PanelEdge onPointerDown={resize.onPointerDown} />}
         {open ? (
           <header className="chat-head">
             <span className="flex-1">{t(`panel.${shown}`)}</span>
@@ -101,6 +104,21 @@ function DeskPanel({ session }: Readonly<{ session: Session }>) {
           />
         ))}
     </>
+  );
+}
+
+/** The panel's left edge: drag it to widen or narrow the panel. */
+function PanelEdge({ onPointerDown }: Readonly<{ onPointerDown: (e: React.PointerEvent) => void }>) {
+  return (
+    <div
+      data-slot="panel-edge"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={t('panel.resize')}
+      title={t('panel.resize')}
+      onPointerDown={onPointerDown}
+      className="absolute inset-y-0 -left-1.5 z-10 w-3 cursor-ew-resize touch-none hover:bg-gold/20"
+    />
   );
 }
 

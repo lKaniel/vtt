@@ -84,7 +84,7 @@ export function ChangeRows({
   return (
     <div className="flex flex-col gap-2" data-slot="change-rows">
       {changes.length > 0 && (
-        <div className="grid grid-cols-[1.4fr_1fr_1fr_auto] items-center gap-2">
+        <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
           {changes.map((c, i) => (
             <div key={i} className="contents">
               <ChangeRow change={c} onChange={(next) => set(i, next)} />

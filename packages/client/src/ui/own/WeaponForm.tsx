@@ -114,7 +114,7 @@ function Properties({ weapon, change }: Readonly<{ weapon: Weapon; change: Chang
       properties: weapon.properties.includes(p) ? weapon.properties.filter((x) => x !== p) : [...weapon.properties, p],
     });
   return (
-    <Field label={t('weaponForm.properties')} wide>
+    <Field label={t('weaponForm.properties')} wide group>
       <div className="flex flex-wrap gap-1.5">
         {WeaponPropertySchema.options.map((p) => (
           <Toggle key={p} pressed={weapon.properties.includes(p)} onPressedChange={() => toggle(p)}>
@@ -210,7 +210,7 @@ function OnHitConditions({ onHit, patch }: Readonly<{ onHit?: OnHit; patch: (p: 
   };
   return (
     <>
-      <Field label={t('item.form.onHitConditions')} wide>
+      <Field label={t('item.form.onHitConditions')} wide group>
         <div className="flex flex-wrap gap-1.5">
           {ConditionSchema.options.map((c) => (
             <Toggle key={c} pressed={conditions.includes(c)} onPressedChange={() => toggle(c)}>

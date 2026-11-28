@@ -160,7 +160,7 @@ function MagicFields({ item, change }: Readonly<{ item: Item; change: (p: Partia
           onCheckedChange={(on) => change({ attunement: on === true || undefined })}
         />
       </Field>
-      <Field label={t('item.form.whileEquipped')} wide>
+      <Field label={t('item.form.whileEquipped')} wide group>
         <ChangeRows changes={changes} onChange={setChanges} />
       </Field>
       <Field label={t('item.form.description')} wide>

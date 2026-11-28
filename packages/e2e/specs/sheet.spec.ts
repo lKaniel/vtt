@@ -111,6 +111,14 @@ test('the GM gives heroic inspiration and takes it back', async ({ page }) => {
   await expect(inspiration).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a player can not give themselves inspiration, and is told why', async ({ page }) => {
+  await atTable(page, PLAYER_2);
+  const sheet = await openBram(page);
+  const inspiration = sheet.getByRole('button', { name: 'Heroic inspiration' });
+  await expect(inspiration).toBeDisabled();
+  await expect(inspiration.locator('..')).toHaveAttribute('title', 'No heroic inspiration: the GM gives it');
+});
+
 test('the GM edits a carried weapon from its attack row, typing the dice on a Ukrainian layout', async ({ page }) => {
   await atTable(page, GM);
   const sheet = await openBram(page);

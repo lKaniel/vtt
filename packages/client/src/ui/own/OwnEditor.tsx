@@ -29,7 +29,7 @@ function OwnEditor({
   return (
     <Dialog open={!!entry} onOpenChange={(open) => !open && onClose()}>
       {editing && entry && (
-        <DialogContent>
+        <DialogContent className="w-[min(620px,calc(100vw-32px))]">
           <DialogTitle>{t('own.editTitle', { kind: t(TITLES[editing.kind]), name: entry.name })}</DialogTitle>
           <DialogDescription>{t('own.editHint')}</DialogDescription>
           <OwnForm editing={editing} entry={entry} update={update} />

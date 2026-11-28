@@ -4,8 +4,6 @@ export const EN_GM = {
   'carry.in': 'Carried in',
   'carry.loose': 'Loose',
   'sceneNav.label': 'Scenes',
-  'sceneNav.hide': 'Hide the scene bar',
-  'sceneNav.show': 'Show the scene bar',
   'sceneNav.here': 'The game is here',
   'sceneNav.look': 'Look at this scene; the players stay where they are',
   'sceneNav.play': 'Play here',

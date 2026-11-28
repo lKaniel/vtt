@@ -20,7 +20,8 @@ function api(gm = true) {
     tiles: { group: vi.fn(), ungroup: vi.fn(), reorder: vi.fn(), toggleLock: vi.fn() },
     editor: { canEditSelection: () => gm, editSelection: vi.fn(), selectAll: vi.fn(), lightPreset: 'torch' as const },
     targets: { mine: new Set<string>(), toggle: vi.fn() },
-    hud: { open: vi.fn(), observing: undefined as string | undefined, observe: vi.fn() },
+    hud: { open: vi.fn(), observing: undefined as string | undefined, observe: vi.fn(), setCombatant: vi.fn() },
+    combat: null as { order: { token: string }[] } | null,
     journal: { open: vi.fn(), show: vi.fn(), showImage: vi.fn(), rollTable: vi.fn() },
     piles: { open: vi.fn() },
     scenes: { fitGrid: vi.fn() },
@@ -128,6 +129,25 @@ describe('context menus', () => {
       uses,
     };
     expect(labels(pile, api(false))).toEqual(['Inspect', 'Open', 'Target']);
+  });
+
+  it('in a fight the GM adds the selected creatures to the initiative, or takes them out', () => {
+    const a = api();
+    const both: MenuTarget = {
+      ...on({ id: 'k', type: 'token', rev: 1 }, { id: 'g', type: 'token', rev: 1 }),
+      mode: 'tokens',
+      token: { id: 'k', name: 'Kara' } as TokenView,
+    };
+    expect(labels(both, a)).not.toContain('Add to initiative');
+    a.combat = { order: [{ token: 'x' }] };
+    pick(both, a, 'Add to initiative').run();
+    expect(a.hud.setCombatant).toHaveBeenCalledWith('k', true);
+    expect(a.hud.setCombatant).toHaveBeenCalledWith('g', true);
+    a.combat = { order: [{ token: 'k' }] };
+    pick(both, a, 'Remove from initiative').run();
+    expect(a.hud.setCombatant).toHaveBeenLastCalledWith('k', false);
+    expect(a.hud.setCombatant).toHaveBeenCalledTimes(3);
+    expect(labels(both, api(false))).not.toContain('Remove from initiative');
   });
 
   it('the GM links a token to its actor, unlinks it, or makes it an actor', () => {
