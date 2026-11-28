@@ -206,11 +206,17 @@ export function casterSheet(
   };
 }
 
-/** The species spells cast with another ability than the class's (a tiefling wizard's infernal legacy: Charisma). */
+/**
+ * The spells cast with another ability than the class's: species spells (a
+ * tiefling wizard's infernal legacy: Charisma), then the ones the player set
+ * on the sheet (`stats.spellAbilities`).
+ */
 function speciesAbilities(token: Token, content: Content, ability: Ability): Pick<CasterSheet, 'spellAbilities'> {
   const own = speciesAbility(token, content.edition);
   const ids = own === ability ? [] : speciesSpellIds(token, content);
-  return ids.length ? { spellAbilities: Object.fromEntries(ids.map((id) => [id, own])) } : {};
+  const all = { ...Object.fromEntries(ids.map((id) => [id, own])), ...token.stats?.spellAbilities };
+  const other = Object.entries(all).filter(([, a]) => a !== ability);
+  return other.length ? { spellAbilities: Object.fromEntries(other) } : {};
 }
 
 /** A class feature as the character sheet shows it. */

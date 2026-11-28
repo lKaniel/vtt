@@ -131,4 +131,15 @@ describe('making, changing and dropping own entries', () => {
     expect(book.items.get('longsword')?.name).toBe('Longsword');
     expect(ownCopy(heavier, longsword)).toBe(heavier);
   });
+
+  it('copies a known spell onto the sheet to change it there, the copy standing in for the book one', () => {
+    const missile = book.spells.get('magic-missile')!;
+    const knows = { ...bare, stats: { ...bare.stats, spells: ['magic-missile'] } };
+    const copied = ownCopy(knows, missile, 'spell');
+    expect(copied.own?.spells?.map((s) => s.id)).toEqual(['magic-missile']);
+    const more = changeOwn(copied, 'spell', { ...copied.own!.spells![0]!, beams: 4 });
+    expect(withOwn(book, more).spells.get('magic-missile')?.beams).toBe(4);
+    expect(book.spells.get('magic-missile')?.beams).toBe(3);
+    expect(ownCopy(more, missile, 'spell')).toBe(more);
+  });
 });

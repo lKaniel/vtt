@@ -1,7 +1,15 @@
 import { useState } from 'react';
-import { ABILITIES, type CasterSheet, dropOwn, type Edition, knownSpellIds, type Spell } from '@vtt/system-dnd5e';
+import {
+  ABILITIES,
+  type CasterSheet,
+  dropOwn,
+  type Edition,
+  knownSpellIds,
+  ownCopy,
+  type Spell,
+} from '@vtt/system-dnd5e';
 import { WandSparklesIcon } from 'lucide-react';
-import { contentFor } from '../../content/content.ts';
+import { contentFor, gameContent } from '../../content/content.ts';
 import { t } from '../../i18n/index.ts';
 import { dragTile } from '../../play/hotbar.ts';
 import { setStat } from '../../play/token-edit.ts';
@@ -17,6 +25,7 @@ import { EditButton, isOwn, NewButton, useOwnEditor } from '../own/OwnEditor.tsx
 import { abilityName } from './AbilityRow.tsx';
 import { type Column, Empty, ListRow, ListSection, RowButton, SheetSearch } from './SheetList.tsx';
 import { ResourceMeter } from './ResourceMeter.tsx';
+import { SpellCopyBar } from './SpellCopyBar.tsx';
 import { actFromSheet, canAct, type SheetProps } from './sheet-props.ts';
 
 // The Spells tab: how the creature casts (ability, attack, save DC), then
@@ -31,14 +40,24 @@ const columns = (): Column[] => [
   { label: t('sheet.col.roll'), className: 'w-20' },
 ];
 
-type Props = SheetProps & { rules: Edition };
+export type Props = SheetProps & { rules: Edition };
 
 export function SpellsTab(props: Readonly<Props>) {
   const { sheet, value, edit, rules } = props;
   const [query, setQuery] = useState('');
   const caster = sheet.caster;
   const book = contentFor(value, rules).spells;
-  const own = useOwnEditor(value, props.update);
+  const fromBook = (id: string) => gameContent(rules).spells.has(id);
+  const own = useOwnEditor(value, props.update, undefined, {
+    spell: (s) => (
+      <SpellCopyBar value={value} update={props.update} spell={s} caster={caster} fromBook={fromBook(s.id)} />
+    ),
+  });
+  // Any spell opens in the editor: a book one first becomes this sheet's own copy.
+  const open = (s: Spell) => {
+    if (!isOwn(value, 'spell', s.id)) props.update((d) => ownCopy(d, s, 'spell'), true);
+    own.open('spell', s.id);
+  };
   const unknown = (value.stats?.spells ?? []).filter((id) => !book.has(id));
   // Without spellcasting it can't cast them, but the sheet still lists what it has.
   const known = (
@@ -63,7 +82,7 @@ export function SpellsTab(props: Readonly<Props>) {
             .filter((s) => s.level === level)
             .sort((a, b) => a.name.localeCompare(b.name))
             .map((s) => (
-              <SpellRow key={s.id} {...props} spell={s} onOpen={(id) => own.open('spell', id)} />
+              <SpellRow key={s.id} {...props} spell={s} onOpen={() => open(s)} />
             ))}
         </ListSection>
       ))}
@@ -149,7 +168,7 @@ function SlotPips({ sheet, edit, update, level }: Readonly<Props & { level: numb
   );
 }
 
-function SpellRow(props: Readonly<Props & { spell: Spell; onOpen: (id: string) => void }>) {
+function SpellRow(props: Readonly<Props & { spell: Spell; onOpen: () => void }>) {
   const { value, update, edit, spell, sheet, onOpen } = props;
   const mine = isOwn(value, 'spell', spell.id);
   const learnt = !!value.stats?.spells?.includes(spell.id);
@@ -183,7 +202,7 @@ function SpellRow(props: Readonly<Props & { spell: Spell; onOpen: (id: string) =
               <WandSparklesIcon />
             </RowButton>
           )}
-          {edit && mine && <EditButton name={spell.name} onClick={() => onOpen(spell.id)} />}
+          {edit && <EditButton name={spell.name} onClick={onOpen} />}
           {edit && (learnt || mine) && <RemoveButton onClick={forget} />}
         </>
       }

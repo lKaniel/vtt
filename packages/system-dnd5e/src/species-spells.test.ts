@@ -90,4 +90,16 @@ describe('the ability species spells are cast with', () => {
     const wrong = { ...elf, stats: { ...elf.stats, spellPicks: { 'high-elf-cantrip': ['sacred-flame'] } } };
     expect(known(wrong)).not.toContain('sacred-flame');
   });
+
+  it('casts a spell with the ability the player set for it on the sheet, over the class and species ones', () => {
+    const wizard = pc('2014', ['wizard', 3], 'tiefling');
+    const set = {
+      ...wizard,
+      stats: { ...wizard.stats, spellAbilities: { 'magic-missile': 'cha' as const, thaumaturgy: 'int' as const } },
+    };
+    // Thaumaturgy set back to Intelligence is the wizard's own ability again.
+    expect(sheet(set).caster?.spellAbilities).toEqual({ 'hellish-rebuke': 'cha', 'magic-missile': 'cha' });
+    const same = { ...wizard, stats: { ...wizard.stats, spellAbilities: { 'magic-missile': 'int' as const } } };
+    expect(sheet(same).caster?.spellAbilities?.['magic-missile']).toBeUndefined();
+  });
 });

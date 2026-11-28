@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { PencilIcon, PlusIcon } from 'lucide-react';
 import { changeOwn, type Feature, type Item, makeOwn, type OwnKind, type Spell } from '@vtt/system-dnd5e';
 import { Button } from '../kit/button.tsx';
@@ -20,13 +20,26 @@ interface Editing {
 const TITLES = { item: 'own.item', spell: 'own.spell', feature: 'own.feature' } as const;
 
 /** The window that edits something made on this sheet; every change saves itself. */
+/** What a page can add to the editor: for a spell, the sheet's "cast with" pick and the way back to the book one. */
+export interface OwnExtras {
+  spell?: (spell: Spell) => ReactNode;
+}
+
 function OwnEditor({
   value,
   update,
   editing,
   session,
+  extras,
   onClose,
-}: Readonly<{ value: Draft; update: Update; editing: Editing | undefined; session?: Session; onClose: () => void }>) {
+}: Readonly<{
+  value: Draft;
+  update: Update;
+  editing: Editing | undefined;
+  session?: Session;
+  extras?: OwnExtras;
+  onClose: () => void;
+}>) {
   const entry = editing && value.own?.[`${editing.kind}s`]?.find((x) => x.id === editing.id);
   return (
     <Dialog open={!!entry} onOpenChange={(open) => !open && onClose()}>
@@ -34,7 +47,7 @@ function OwnEditor({
         <DialogContent className="w-[min(620px,calc(100vw-32px))]">
           <DialogTitle>{t('own.editTitle', { kind: t(TITLES[editing.kind]), name: entry.name })}</DialogTitle>
           <DialogDescription>{t('own.editHint')}</DialogDescription>
-          <OwnForm editing={editing} entry={entry} update={update} session={session} />
+          <OwnForm editing={editing} entry={entry} update={update} session={session} extras={extras} />
         </DialogContent>
       )}
     </Dialog>
@@ -46,10 +59,18 @@ function OwnForm({
   entry,
   update,
   session,
-}: Readonly<{ editing: Editing; entry: Item | Spell | Feature; update: Update; session?: Session }>) {
+  extras,
+}: Readonly<{
+  editing: Editing;
+  entry: Item | Spell | Feature;
+  update: Update;
+  session?: Session;
+  extras?: OwnExtras;
+}>) {
   const save = (next: Item | Spell | Feature) => update((d) => changeOwn(d, editing.kind, next as never), false);
   if (editing.kind === 'item') return <ItemForm key={entry.id} item={entry as Item} onSave={save} session={session} />;
-  if (editing.kind === 'spell') return <SpellForm key={entry.id} spell={entry as Spell} onSave={save} />;
+  if (editing.kind === 'spell')
+    return <SpellForm key={entry.id} spell={entry as Spell} onSave={save} extra={extras?.spell?.(entry as Spell)} />;
   return <FeatureForm key={entry.id} feature={entry as Feature} onSave={save} />;
 }
 
@@ -57,7 +78,7 @@ function OwnForm({
  * Making things on a sheet: `create` adds a blank one and opens it, `open`
  * opens one made earlier; render `dialog` once on the page.
  */
-export function useOwnEditor(value: Draft, update: Update, session?: Session) {
+export function useOwnEditor(value: Draft, update: Update, session?: Session, extras?: OwnExtras) {
   const [editing, setEditing] = useState<Editing>();
   const create = (kind: OwnKind) => {
     const { id } = makeOwn(value, kind);
@@ -70,6 +91,7 @@ export function useOwnEditor(value: Draft, update: Update, session?: Session) {
       update={update}
       editing={editing}
       session={session}
+      extras={extras}
       onClose={() => setEditing(undefined)}
     />
   );
