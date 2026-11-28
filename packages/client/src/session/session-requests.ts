@@ -71,6 +71,11 @@ export class Requests {
     this.s.send({ t: 'gameSettings', ...(rules && { rules }), settings });
   }
 
+  /** GM: sets the game's new token defaults on every actor and token already in it. */
+  applyTokenDefaults(): void {
+    this.s.send({ t: 'applyTokenDefaults' });
+  }
+
   /** Picks the animation for one of a creature's attacks or spells; none goes back to the default. */
   setAnimation(token: string, ref: string, animation?: string): void {
     this.s.send({ t: 'animation', token, ref, animation });

@@ -26,6 +26,8 @@ describe('Session seat choices', () => {
     ws.receive(welcome());
     session.requests.setGameSettings('2024', { encumbrance: 'variant' });
     expect(ws.sent.at(-1)).toEqual({ t: 'gameSettings', rules: '2024', settings: { encumbrance: 'variant' } });
+    session.requests.applyTokenDefaults();
+    expect(ws.sent.at(-1)).toEqual({ t: 'applyTokenDefaults' });
   });
 
   it('sends your settings and takes your changed seat without starting over', () => {

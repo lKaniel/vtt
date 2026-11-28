@@ -17,7 +17,7 @@ const MODES: Record<DisplayMode, MessageKey> = {
   control: 'look.control',
   never: 'look.never',
 };
-const modeOptions = () => DisplayModeSchema.options.map((m) => ({ value: m, label: t(MODES[m]) }));
+export const modeOptions = () => DisplayModeSchema.options.map((m) => ({ value: m, label: t(MODES[m]) }));
 
 export function LookFields({ value, update }: Readonly<Pick<SheetProps, 'value' | 'update'>>) {
   const set =

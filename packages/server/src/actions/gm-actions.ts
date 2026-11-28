@@ -42,6 +42,7 @@ import { gameMedia } from './pack-actions.ts';
 import { isWildcard, OpError, pickWildcard } from '@vtt/core';
 import { checkOps } from '../store/op-permissions.ts';
 import type { ClientMessage } from './client-messages.ts';
+import { newWithDefaults, opsWithDefaults } from './token-defaults.ts';
 
 type Build = Extract<ClientMessage, { t: 'build' }>;
 
@@ -115,7 +116,7 @@ export class GmActions {
     for (const s of msg.spawns) this.spawnable(s.from);
     try {
       checkOps(player, msg.ops, this.store.access);
-      if (msg.ops.length) this.store.applyOps(msg.ops);
+      if (msg.ops.length) this.store.applyOps(opsWithDefaults(this.store, msg.ops));
     } catch (e) {
       if (e instanceof OpError) throw new Refusal(e.message);
       throw e;
@@ -153,7 +154,7 @@ export class GmActions {
   saveActor(player: Player, actor: unknown): void {
     const next = valid(ActorSchema, actor);
     if (!isGm(player)) this.checkOwnActor(player, next);
-    this.store.setActor(next);
+    this.store.setActor(this.store.actors.has(next.id) ? next : newWithDefaults(this.store, next));
   }
 
   private checkOwnActor(player: Player, next: Actor): void {
@@ -217,7 +218,7 @@ export class GmActions {
 
   /** The Actors list's untouched actor for a monster, made the first time it is placed. */
   private stockActor(monster: Monster, rules: Edition): Actor {
-    const fresh = actorFromMonster(monster, rules, this.store.world.rules);
+    const fresh = newWithDefaults(this.store, actorFromMonster(monster, rules, this.store.world.rules));
     const actors = this.store.actors;
     const found = [...actors.values()].find((a) => sameJson(sheetFields(a), sheetFields(fresh)));
     if (found) return found;

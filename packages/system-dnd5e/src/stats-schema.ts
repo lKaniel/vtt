@@ -117,6 +117,8 @@ export const AttackSchema = z.object({
   onHit: OnHitSchema.optional(),
   /** Damage added to its first hit on each of the attacker's turns (empowered arms). */
   onceDamage: z.array(DamageSchema).optional(),
+  /** The weapon's own picture, when it has one (an item's `img`). */
+  img: z.string().optional(),
 });
 export type Attack = z.infer<typeof AttackSchema>;
 
@@ -176,6 +178,15 @@ export const ClassLevelSchema = z.object({
 });
 export type ClassLevelEntry = z.infer<typeof ClassLevelSchema>;
 
+/** What one level up gave (its class, the hit points added to a written maximum, ability points, a subclass), so level down can take it back. */
+export const LevelStepSchema = z.object({
+  class: z.string().min(1),
+  hp: z.number().int().optional(),
+  improvement: z.partialRecord(z.enum(ABILITIES), z.number().int()).optional(),
+  subclass: z.string().optional(),
+});
+export type LevelStep = z.infer<typeof LevelStepSchema>;
+
 /** Stats written on a token. Each one overrides the monster's or the computed value. */
 export const StatsSchema = z.object({
   /** Follow the other edition's rules than the world, e.g. a 2024 class in a 2014 game. */
@@ -186,6 +197,8 @@ export const StatsSchema = z.object({
   class: z.string().optional(),
   /** A multiclassed character's classes, the first one taken at 1st level; instead of `class` and `level`. */
   classes: z.array(ClassLevelSchema).min(1).optional(),
+  /** The level ups made at the table, last last (see level-down.ts). */
+  levelLog: z.array(LevelStepSchema).optional(),
   abilities: AbilitiesSchema.partial().optional(),
   ac: z.number().int().optional(),
   maxHp: z.number().int().positive().optional(),

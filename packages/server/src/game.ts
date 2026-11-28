@@ -32,7 +32,7 @@ import type { GameStore } from './store/game-store.ts';
 import { History } from './store/undo.ts';
 import { SceneActions, sceneOf } from './actions/scene-actions.ts';
 import { FogKeeper } from './play/fog-keeper.ts';
-import { actedBy, ChatLog, gameCard } from './chat-log.ts';
+import { actedBy, ChatLog, gameCard, type KeptChat } from './chat-log.ts';
 import { tokenMoves, type TokenMoves } from './play/token-moves.ts';
 import { isPackMessage, PackActions } from './actions/pack-actions.ts';
 import { EntryActions } from './actions/entry-actions.ts';
@@ -44,6 +44,7 @@ import { askMovers, chunkMessage, type Client, viewFor, visibilityChanges } from
 import { gameRoutes, route, type Routes, type Step } from './actions/game-routes.ts';
 import { ErrorActions, isErrorMessage } from './actions/error-actions.ts';
 import { ErrorLog } from './library/error-log.ts';
+import { opsWithDefaults } from './actions/token-defaults.ts';
 
 /**
  * The live game. Clients send intents ("move here", "open this door"); the
@@ -95,8 +96,10 @@ export class Game {
       rng = Math.random,
       now = Date.now,
       errors = new ErrorLog(undefined, now),
-    }: { rng?: Rng; now?: () => number; errors?: ErrorLog } = {},
+      chat,
+    }: { rng?: Rng; now?: () => number; errors?: ErrorLog; chat?: KeptChat } = {},
   ) {
+    this.chat.restore(chat);
     this.errors = new ErrorActions(
       errors,
       () => [...this.clients].filter((c) => isGm(c.player)),
@@ -156,14 +159,8 @@ export class Game {
     this.routes = gameRoutes({
       ...{ store, table, chat: this.chat, moves: this.moves, combat: this.combat, spells: this.spells },
       ...{ features: this.features, reactions: this.reactions, clock: this.clock, gm: this.gm, map: this.map },
-      ...{
-        fog: this.fog,
-        scenes: this.scenes,
-        entries: this.entries,
-        damage: this.damage,
-        hud: this.hud,
-        fight: new FightControl(table, this.combat),
-      },
+      ...{ fog: this.fog, scenes: this.scenes, entries: this.entries, damage: this.damage, hud: this.hud },
+      fight: new FightControl(table, this.combat),
       onChat: (c, text) => this.onChat(c, text),
     });
     this.listen(store);
@@ -265,7 +262,7 @@ export class Game {
     c.start = startOf(this.store, c);
     const player = c.player;
     const parts = {
-      chat: this.chat.all,
+      chat: this.chat.page(player).messages,
       history: this.history.state(player),
       view: (t: Token) => viewFor(this.store, t, player),
       now: this.clock.serverTime(),
@@ -352,6 +349,7 @@ export class Game {
     if (isPresenceMessage(msg)) return this.presence.handle(c, msg);
     if (isErrorMessage(msg)) return this.errors.handle(c, msg);
     if (isPackMessage(msg)) return this.packs.handle(c.player, msg, (reply) => this.send(c, reply));
+    if (msg.t === 'chatOlder') return this.send(c, { t: 'chatOlder', ...this.chat.page(c.player, msg.before) });
     try {
       this.pause.check(c.player, msg);
       if (msg.t === 'pause') this.pause.set(c.player, msg.on);
@@ -388,7 +386,11 @@ export class Game {
   private onOps(c: Client, msg: Extract<ClientMessage, { t: 'ops' }>): void {
     try {
       checkOps(c.player, msg.ops, this.store.access);
-      if (this.history.run(c.player, msg, () => this.settle(() => this.store.applyOps(msg.ops, msg.txn))))
+      if (
+        this.history.run(c.player, msg, () =>
+          this.settle(() => this.store.applyOps(opsWithDefaults(this.store, msg.ops), msg.txn)),
+        )
+      )
         this.sendHistory();
     } catch (e) {
       if (!(e instanceof Refusal || e instanceof OpError)) throw e;

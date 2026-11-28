@@ -176,6 +176,9 @@ const ClientMessageSchema = z.discriminatedUnion('t', [
     token: z.string().optional(),
     actor: z.string().optional(),
     class: z.string().min(1).max(60),
+    /** For a level with no record: the hit points and ability points it gave, to take back. */
+    hp: z.number().int().min(0).max(100).optional(),
+    improvement: z.partialRecord(z.enum(ABILITIES), z.number().int().min(0).max(4)).optional(),
   }),
   z.object({
     t: z.literal('awardXp'),
@@ -326,6 +329,9 @@ const ClientMessageSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('saveActor'), actor: z.unknown() }),
   z.object({ t: z.literal('deleteActor'), actor: z.string() }),
   z.object({ t: z.literal('setRole'), player: z.string(), role: RoleSchema }),
+  z.object({ t: z.literal('applyTokenDefaults') }),
+  /** An older page of the chat, before the message with this id. */
+  z.object({ t: z.literal('chatOlder'), before: z.string().max(200) }),
   /** GM: the actor a seat plays (it becomes theirs); none to go back to the one they own. */
   z.object({ t: z.literal('setPlays'), player: z.string(), actor: z.string(), plays: z.boolean() }),
   z.object({ t: z.literal('mapEdit'), edit: MapEditSchema }),

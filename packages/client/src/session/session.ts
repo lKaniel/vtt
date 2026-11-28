@@ -46,6 +46,7 @@ import { Requests } from './session-requests.ts';
 import { type EditEvents, Edits } from './session-edits.ts';
 import { WorldTime } from './session-time.ts';
 import { Tiles } from './session-tiles.ts';
+import { ChatHistory } from './session-chat-history.ts';
 import { isTableNews, movedTo, type TableNews, withChat } from './session-news.ts';
 import type { SessionPart } from './session-part.ts';
 import { type SceneEvents, Scenes } from './session-scenes.ts';
@@ -170,8 +171,11 @@ export class Session {
   readonly editor: Editor = new Editor(this, this.ev);
   /** This browser's errors to the server; the GM's error log (session-errors.ts). */
   readonly errors: ErrorReports = new ErrorReports(this, this.ev);
+  /** The chat's older pages and undone cards. */
+  readonly chatHistory = new ChatHistory(this);
   /** The parts that take messages, the welcome and departures. */
   private readonly parts: SessionPart[] = [
+    this.chatHistory,
     this.edits,
     this.time,
     this.journal,
@@ -400,9 +404,6 @@ export class Session {
         return true;
       case 'paused':
         this.paused = msg.on;
-        return true;
-      case 'chatUndone':
-        this.chat = this.chat.map((m) => (msg.ids.includes(m.id) ? { ...m, undone: msg.undone || undefined } : m));
         return true;
       default:
         return this.applyParts(msg);

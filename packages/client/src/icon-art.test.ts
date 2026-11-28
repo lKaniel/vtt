@@ -88,6 +88,13 @@ describe('painted icon art', () => {
     expect(itemArt(undefined)).toBeUndefined();
   });
 
+  it('shows an item’s own picture first, on its row and on its attack', () => {
+    expect(itemArt({ id: 'longsword', name: 'Longsword', img: 'https://x.test/hat.png' })).toBe(
+      'https://x.test/hat.png',
+    );
+    expect(attackArt({ ...attack('melee'), img: 'https://x.test/blade.png' })).toBe('https://x.test/blade.png');
+  });
+
   it('paints bundled condition and concentration icons', () => {
     expect(effectArt({ conditions: ['poisoned'] })).toBe('/art/icons/conditions/poisoned.webp');
     expect(concentrationArt()).toBe('/art/icons/conditions/concentrating.webp');

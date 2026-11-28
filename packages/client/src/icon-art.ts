@@ -55,11 +55,13 @@ export function featureArt(feature: Pick<FeatureSheet, 'id'> & { name?: string }
   return basic ? art('actions', basic[1]!) : undefined;
 }
 /** A weapon attack shows its weapon's picture from the packs, else the painted melee or ranged attack. */
-export const attackArt = (attack: Pick<Attack, 'name' | 'kind'>) =>
+export const attackArt = (attack: Pick<Attack, 'name' | 'kind' | 'img'>) =>
+  (attack.img ? assetUrl(attack.img) : undefined) ??
   packPicture('item', undefined, attack.name) ??
   art('actions', attack.kind === 'ranged' ? 'ranged-attack' : 'melee-attack');
-export function itemArt(item: (Pick<Item, 'id' | 'name'> & { base?: string }) | undefined): string | undefined {
+export function itemArt(item: (Pick<Item, 'id' | 'name' | 'img'> & { base?: string }) | undefined): string | undefined {
   if (!item) return undefined;
+  if (item.img) return assetUrl(item.img);
   return (
     packPicture('item', item.id, item.name) ??
     art('items', item.id) ??

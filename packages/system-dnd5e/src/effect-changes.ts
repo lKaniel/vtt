@@ -17,11 +17,22 @@ export const SHEET_KEYS = [
   'toHit',
   'saves.all',
   ...ABILITIES.map((a) => `saves.${a}` as const),
+  'skills.all',
+  'checks.all',
+  ...ABILITIES.map((a) => `checks.${a}` as const),
+  'spellAttack',
+  'spellDc',
+  'damage.all',
+  'damage.melee',
+  'damage.ranged',
 ] as const;
 /** Lists of damage types; a change adds its type. */
 export const LIST_KEYS = ['resistances', 'immunities', 'vulnerabilities'] as const;
 export const CHANGE_KEYS = [...BASE_KEYS, ...SHEET_KEYS, ...LIST_KEYS] as const;
-export type ChangeKey = (typeof CHANGE_KEYS)[number];
+/** One skill's checks, by its id: an SRD skill ("skills.intimidation") or a campaign's own ("skills.psychic-resistance"). */
+export type SkillKey = `skills.${string}`;
+export type ChangeKey = (typeof CHANGE_KEYS)[number] | SkillKey;
+const SKILL_KEY = /^skills\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export type ListKey = (typeof LIST_KEYS)[number];
 
 /** The order changes apply in, as in Foundry: multiply, add, downgrade (at most), upgrade (at least), override. */
@@ -40,7 +51,13 @@ const isNumberish = (v: unknown) => typeof v === 'number' || (typeof v === 'stri
 
 export const EffectChangeSchema = z
   .object({
-    key: z.enum(CHANGE_KEYS),
+    key: z.union([
+      z.enum(CHANGE_KEYS),
+      z
+        .string()
+        .regex(SKILL_KEY)
+        .transform((k) => k as SkillKey),
+    ]),
     mode: z.enum(CHANGE_MODES).default('add'),
     value: z.union([z.number(), z.string()]),
   })
@@ -105,12 +122,25 @@ const LIST_WORDS: Record<ListKey, string> = {
   vulnerabilities: 'Vulnerable to',
 };
 
+const DAMAGE_NAMES: Record<string, string> = { all: 'Weapon damage', melee: 'Melee damage', ranged: 'Ranged damage' };
+
+/** "sleight-of-hand" as "Sleight of hand". */
+const skillName = (id: string) => {
+  const words = id.replaceAll('-', ' ');
+  return words[0]!.toUpperCase() + words.slice(1);
+};
+
 /** A key's name on a sheet: "STR", "AC", "DEX save", "All saves". */
 export function keyName(key: ChangeKey): string {
   const [head, tail] = key.split('.') as [string, string | undefined];
   if (head === 'abilities') return tail!.toUpperCase();
   if (head === 'saves') return tail === 'all' ? 'All saves' : `${tail!.toUpperCase()} save`;
+  if (head === 'checks') return tail === 'all' ? 'All checks' : `${tail!.toUpperCase()} checks`;
+  if (head === 'skills') return tail === 'all' ? 'All skills' : skillName(tail!);
+  if (head === 'damage') return DAMAGE_NAMES[tail!]!;
   const names: Record<string, string> = {
+    spellAttack: 'Spell attacks',
+    spellDc: 'Spell save DC',
     ac: 'AC',
     maxHp: 'Max HP',
     toHit: 'Attack rolls',

@@ -1,4 +1,4 @@
-import { canControl, canOverride, type Player } from '@vtt/shared';
+import { canControl, canOverride, isGm, type Player } from '@vtt/shared';
 import {
   editionOf,
   escapeRoll,
@@ -95,8 +95,11 @@ export class FeatureActions {
     return !!sheet?.features.find((f) => f.id === featureId)?.spell;
   }
 
-  /** Rests the creatures; a long rest skips those that had one less than a day ago, and refuses when that is all of them. */
-  /** The GM rests anyone; a trusted player the creatures they control (canOverride). */
+  /**
+   * Rests the creatures; the clock is the GM's to move. The GM rests anyone, a second long rest
+   * within a day too (with a note); a trusted player rests the creatures they control
+   * (canOverride), skipping those that had a long rest less than a day ago.
+   */
   rest(player: Player, ids: readonly string[], kind: 'short' | 'long', now: number): void {
     const mine = ids.every((id) => {
       const token = this.store.tokens.get(id);
@@ -107,8 +110,9 @@ export class FeatureActions {
     const already = tired.map(
       (id) => `${this.table.fighter(id).token.name} already had a long rest in the last 24 hours`,
     );
-    if (tired.length === ids.length) throw new Refusal(already.join('; '));
-    const resting = ids.filter((id) => !tired.includes(id));
+    const gm = isGm(player);
+    if (!gm && tired.length === ids.length) throw new Refusal(already.join('; '));
+    const resting = gm ? ids : ids.filter((id) => !tired.includes(id));
     for (const id of resting) this.restOne(id, kind, now);
     const who = resting.length === 1 ? 'A creature takes' : String(resting.length) + ' creatures take';
     this.table.note([`${who} a ${kind} rest`, ...already].join('. '));

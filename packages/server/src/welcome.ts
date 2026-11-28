@@ -1,4 +1,4 @@
-import { chatFor, type HistoryState, isGm, type Player, type PartFloors, type WorldInfo } from '@vtt/shared';
+import { type HistoryState, isGm, type Player, type PartFloors, type WorldInfo } from '@vtt/shared';
 import type { ChatMessage, ServerMessage, Token, TokenView } from '@vtt/system-dnd5e';
 import type { DocFeed } from './store/doc-feed.ts';
 import type { GameStore } from './store/game-store.ts';
@@ -55,6 +55,7 @@ function partInfo(store: GameStore, scene: string): PartInfo {
 }
 
 export interface WelcomeParts {
+  /** The latest page of the chat, as the player may read it (ChatLog.page). */
   chat: readonly ChatMessage[];
   history: HistoryState;
   view: (token: Token, player: Player) => TokenView;
@@ -75,7 +76,7 @@ export function welcomeOf(store: GameStore, c: Joining, parts: WelcomeParts): Se
     world: info,
     you: player,
     tokens: tokens.map((t) => parts.view(t, player)),
-    chat: parts.chat.flatMap((m) => chatFor(m, player) ?? []),
+    chat: [...parts.chat],
     combat: store.combat ?? null,
     scene: c.scene,
     sceneName: store.sceneName(c.scene),

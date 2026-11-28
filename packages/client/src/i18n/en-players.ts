@@ -63,7 +63,12 @@ export const EN_PLAYERS = {
   'levelDown.goesTo': 'From level {from} back to level {to}.',
   'levelDown.built':
     'The level’s hit points, ability score improvement and the class options, subclass and spells it allowed go with it.',
-  'levelDown.actor': 'The level’s average hit points go with it. Take off by hand anything else it brought.',
+  'levelDown.recorded':
+    'It takes back exactly what that level gave: {hp} hit points, and any ability points and subclass it brought.',
+  'levelDown.unrecorded': 'This level was gained before levels were recorded. Check what it gave before it goes:',
+  'levelDown.hp': 'Hit points it gave',
+  'levelDown.points': 'Ability points it gave',
+  'levelDown.pointsIn': '{ability} points it gave',
   'levelDown.confirm': 'Go back to level {level}',
   'builder.create': 'New character',
   'builder.createHint': 'Make a character with the character creator',

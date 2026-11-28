@@ -12,6 +12,16 @@ export type DeathSaves = NonNullable<Token['deathSaves']>;
 /** A character, rather than a monster: it makes death saves. */
 export const makesDeathSaves = (token: Pick<Token, 'monster' | 'stats'>) => !token.monster && !!token.stats;
 
+/** How a creature at 0 hit points lies, for everyone who sees it: a monster is dead, a character dying, stable or dead. */
+export type Fallen = 'dying' | 'stable' | 'dead';
+
+/** How the creature lies at `hp` hit points; undefined while it stands. */
+export function fallenOf(token: Pick<Token, 'monster' | 'stats' | 'deathSaves'>, hp: number): Fallen | undefined {
+  if (hp > 0) return undefined;
+  if (!makesDeathSaves(token) || isDead(token)) return 'dead';
+  return token.deathSaves?.stable ? 'stable' : 'dying';
+}
+
 /** At 0 hp and still rolling death saves: not stable, not dead. */
 export function isDying(token: Pick<Token, 'monster' | 'stats' | 'hp' | 'deathSaves'>): boolean {
   if (!makesDeathSaves(token) || token.hp === undefined || token.hp > 0) return false;

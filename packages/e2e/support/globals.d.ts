@@ -8,6 +8,10 @@ interface E2eToken {
   y: number;
   hp?: number;
   maxHp?: number;
+  /** The worked-out sheet, for those who may see it. */
+  sheet?: { maxHp: number };
+  /** At 0 hit points: dying, stable or dead. */
+  fallen?: string;
   hidden?: boolean;
   elevation?: number;
   img?: string;

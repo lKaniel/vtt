@@ -122,6 +122,8 @@ export type EngineClientMessage =
   | { t: 'relinkToken'; token: string; how: Relink }
   /** GM: change what a seat may do at the table. */
   | { t: 'setRole'; player: string; role: Role }
+  | { t: 'applyTokenDefaults' }
+  | { t: 'chatOlder'; before: string }
   | { t: 'setPlays'; player: string; actor: string; plays: boolean }
   /** GM: draw or erase walls, doors, windows and lights. */
   | { t: 'mapEdit'; edit: MapEdit }

@@ -47,7 +47,7 @@ export function withItemBonuses(c: Creature, token: Token, content: Content): Cr
 }
 
 /** "1d8+3" plus 1 is "1d8+4". */
-function plusDamage(dice: string, plus: number): string {
+export function plusDamage(dice: string, plus: number): string {
   const m = /^(.*?)([+-]\d+)$/.exec(dice);
   const total = Number(m?.[2] ?? 0) + plus;
   const base = m ? m[1]! : dice;
