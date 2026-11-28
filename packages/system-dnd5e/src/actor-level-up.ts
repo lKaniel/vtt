@@ -5,7 +5,15 @@ import { abilityMod } from './creature-math.ts';
 import { characterLevel, classLevels, findClass } from './multiclass.ts';
 import { originsFor } from './origins.ts';
 import type { Class } from './spell-schema.ts';
-import { type Abilities, AbilitiesSchema, ABILITIES, type Ability, type Edition, type Stats } from './stats-schema.ts';
+import {
+  type Abilities,
+  AbilitiesSchema,
+  ABILITIES,
+  type Ability,
+  type Edition,
+  type LevelStep,
+  type Stats,
+} from './stats-schema.ts';
 
 // Levelling up a character that is only an actor (imported from Foundry, or
 // made by hand on its sheet), as the in-game Level up does: one more level
@@ -87,8 +95,25 @@ export function levelUpActor(stats: Stats, choice: ActorLevelChoice, content: Co
   else classes[at] = { ...classes[at]!, level: classes[at]!.level + 1, ...subclass };
   const { class: _class, level: _level, ...rest } = stats;
   const abilities = raised(stats.abilities, choice.improvement);
-  const maxHp = hitPoints(stats, choice, plan, levels.length ? classHp(levels, full(stats.abilities)) : undefined);
-  return { ...rest, classes, ...(abilities && { abilities }), ...(maxHp !== undefined && { maxHp }) };
+  const derived = levels.length ? classHp(levels, full(stats.abilities)) : undefined;
+  const maxHp = hitPoints(stats, choice, plan, derived);
+  const step = levelStep(
+    { ...choice, class: cls.id },
+    maxHp === undefined ? undefined : maxHp - (stats.maxHp ?? derived ?? 0),
+  );
+  const levelLog = [...(stats.levelLog ?? []), step];
+  return { ...rest, classes, levelLog, ...(abilities && { abilities }), ...(maxHp !== undefined && { maxHp }) };
+}
+
+/** What this level up gave, for level down to take back. */
+function levelStep(choice: ActorLevelChoice, hp: number | undefined): LevelStep {
+  const improvement = choice.improvement && Object.fromEntries(Object.entries(choice.improvement).filter(([, n]) => n));
+  return {
+    class: choice.class,
+    ...(hp !== undefined && { hp }),
+    ...(improvement && Object.keys(improvement).length && { improvement }),
+    ...(choice.subclass && { subclass: choice.subclass }),
+  };
 }
 
 function checkChoice(choice: ActorLevelChoice, plan: ActorLevelPlan, abilities: Stats['abilities']): void {

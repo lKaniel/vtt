@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { actorLevelPlan, levelUpActor } from './actor-level-up.ts';
 import { srdFor } from './content.ts';
-import { levelDownActor } from './level-down.ts';
+import { levelDownActor, levelDownPlan } from './level-down.ts';
 import type { Stats } from './stats-schema.ts';
 
 // Levelling up a character that lives only as an actor (imported from
@@ -109,5 +109,46 @@ describe('levelling down an actor', () => {
   it('refuses to go below 1st level or into a class it lacks', () => {
     expect(() => levelDownActor({ class: 'Ranger', level: 1 }, 'ranger', srd)).toThrow(/1st level/);
     expect(() => levelDownActor(lory, 'wizard', srd)).toThrow(/no levels in wizard/);
+  });
+});
+
+describe('taking back a level it remembers', () => {
+  const ranger: Stats = { classes: [{ class: 'ranger', level: 3 }], maxHp: 28, abilities: scores };
+
+  it('a level up remembers the hit points it rolled, the points it raised and the subclass it picked', () => {
+    const up = levelUpActor(ranger, { class: 'ranger', hp: 9, improvement: { str: 2 } }, srd, '2014');
+    expect(up.levelLog).toEqual([{ class: 'ranger', hp: 11, improvement: { str: 2 } }]);
+    const champ = levelUpActor(
+      { classes: [{ class: 'fighter', level: 2 }], maxHp: 20, abilities: scores },
+      { class: 'fighter', hp: 'average', subclass: 'champion' },
+      srd,
+      '2014',
+    );
+    expect(champ.levelLog).toEqual([{ class: 'fighter', hp: 8, subclass: 'champion' }]);
+  });
+
+  it('level down takes back exactly that: the rolled hit points, the ability points, the subclass', () => {
+    const up = levelUpActor(ranger, { class: 'ranger', hp: 9, improvement: { str: 2 } }, srd, '2014');
+    expect(up.maxHp).toBe(39);
+    const down = levelDownActor(up, 'ranger', srd);
+    expect(down).toMatchObject({ classes: [{ class: 'ranger', level: 3 }], maxHp: 28 });
+    expect(down.abilities?.str).toBe(16);
+    expect(down.levelLog).toBeUndefined();
+    const champ = levelUpActor(
+      { classes: [{ class: 'fighter', level: 3 }], maxHp: 20, abilities: scores },
+      { class: 'fighter', hp: 'average', subclass: 'champion' },
+      srd,
+      '2014',
+    );
+    expect(levelDownActor(champ, 'fighter', srd).classes).toEqual([{ class: 'fighter', level: 3 }]);
+  });
+
+  it('a level it has no record of takes what the GM says it gave, else the average', () => {
+    expect(levelDownPlan(ranger, 'ranger', srd)).toEqual({ recorded: false, hp: 8 });
+    const up = levelUpActor(ranger, { class: 'ranger', hp: 2 }, srd, '2014');
+    expect(levelDownPlan(up, 'ranger', srd)).toEqual({ recorded: true, hp: 4 });
+    const down = levelDownActor(ranger, 'ranger', srd, { hp: 12, improvement: { dex: 2 } });
+    expect(down).toMatchObject({ maxHp: 16, classes: [{ class: 'ranger', level: 2 }] });
+    expect(down.abilities?.dex).toBe(12);
   });
 });

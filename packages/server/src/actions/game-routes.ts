@@ -1,4 +1,4 @@
-import { HOUR, type Player } from '@vtt/shared';
+import type { Player } from '@vtt/shared';
 import type { ServerMessage } from '@vtt/system-dnd5e';
 import type { ClientMessage } from './client-messages.ts';
 import type { Client } from '../game-client.ts';
@@ -28,6 +28,7 @@ import type { SpellActions } from './spell-actions.ts';
 import type { Table } from '../play/table.ts';
 import type { TokenMoves } from '../play/token-moves.ts';
 import type { WorldClock } from '../play/world-clock.ts';
+import { applyTokenDefaults } from './token-defaults.ts';
 
 // Where each client message goes. Game (game.ts) runs every message that is
 // a step of the game through this table, inside one undo step; the few it
@@ -48,7 +49,8 @@ type Outside =
   | 'rollMode'
   | 'playSound'
   | 'reportError'
-  | 'clearErrors';
+  | 'clearErrors'
+  | 'chatOlder';
 type Packs =
   'packs' | 'plugins' | 'media' | 'compendium' | 'compendiumDoc' | 'findAssets' | 'upload' | 'uploadUrl' | 'bakeBlock';
 type Kind = Exclude<ClientMessage['t'], Outside | Packs>;
@@ -135,10 +137,7 @@ function magicRoutes(p: GameParts) {
     release: (s, m) => release(p.table, s.player, m.token, m.hold),
     dropConcentration: (s, m) => p.features.dropConcentration(s.player, m.token),
     removeEffect: (s, m) => p.features.removeEffect(s.player, m.token, m.effect),
-    rest: (s, m) => {
-      p.features.rest(s.player, m.tokens, m.kind, p.clock.now());
-      p.clock.skip(m.kind === 'long' ? 8 * HOUR : HOUR);
-    },
+    rest: (s, m) => p.features.rest(s.player, m.tokens, m.kind, p.clock.now()),
   } satisfies Partial<Routes>;
 }
 
@@ -172,6 +171,7 @@ function gmRoutes(p: GameParts) {
     darkness: (s, m) => p.map.darkness(s.player, m.darkness),
     fog: (s, m) => p.fog.edit(s.player, m.edit),
     clock: (s, m) => p.clock.act(s.player, m.action),
+    applyTokenDefaults: (s) => applyTokenDefaults(p.store, s.player),
   } satisfies Partial<Routes>;
 }
 

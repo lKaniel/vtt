@@ -105,3 +105,19 @@ describe('auras in view', () => {
     expect(viewToken(hero, ana, srdFor('2014')).auras).toBeUndefined();
   });
 });
+
+describe('a fallen creature', () => {
+  const at = (token: object) => TokenSchema.parse({ ...goblin, ...token });
+  const pc = (deathSaves?: object) =>
+    TokenSchema.parse({ ...hero, ownership: { default: 'limited' }, hp: 0, ...(deathSaves && { deathSaves }) });
+
+  it('tells everyone a monster at 0 is dead, a character dying, stable or dead', () => {
+    for (const who of [gm, ana]) {
+      expect(viewToken(at({ hp: 0 }), who, srdFor('2024')).fallen).toBe('dead');
+      expect(viewToken(at({ hp: 3 }), who, srdFor('2024')).fallen).toBeUndefined();
+      expect(viewToken(pc(), who, srdFor('2024')).fallen).toBe('dying');
+      expect(viewToken(pc({ successes: 3, failures: 0, stable: true }), who, srdFor('2024')).fallen).toBe('stable');
+      expect(viewToken(pc({ successes: 0, failures: 3 }), who, srdFor('2024')).fallen).toBe('dead');
+    }
+  });
+});

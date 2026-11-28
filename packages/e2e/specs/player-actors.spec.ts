@@ -47,3 +47,24 @@ test('a player levels up their imported character from its sheet', async ({ page
   await expect.poll(async () => (await stats())?.classes?.[0]?.level).toBe(4);
   expect((await stats())?.abilities?.int).toBe(18);
 });
+
+test('a level up taken back takes exactly what it gave', async ({ page }) => {
+  await atTable(page, PLAYER_1);
+  await page.getByRole('tab', { name: 'Actors' }).click();
+  await page.getByRole('listitem').filter({ hasText: 'Orrin' }).dblclick();
+  await page.getByRole('button', { name: 'Level up' }).click();
+  const up = page.getByRole('dialog', { name: 'Orrin: level up' });
+  await up.getByRole('textbox', { name: 'Raise Intelligence' }).fill('2');
+  await up.getByRole('button', { name: 'Reach level 4' }).click();
+  const stats = async () => {
+    const json = await page.evaluate(() => JSON.stringify(vtt.token('orrin') ?? {}));
+    return (JSON.parse(json) as { stats?: Stats }).stats;
+  };
+  await expect.poll(async () => (await stats())?.classes?.[0]?.level).toBe(4);
+  await page.getByRole('button', { name: 'Level down' }).click();
+  const down = page.getByRole('dialog', { name: 'Orrin: level down' });
+  await expect(down).toContainText('takes back exactly what that level gave');
+  await down.getByRole('button', { name: 'Go back to level 3' }).click();
+  await expect.poll(async () => (await stats())?.classes?.[0]?.level).toBe(3);
+  expect((await stats())?.abilities?.int).toBe(16);
+});

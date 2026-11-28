@@ -79,6 +79,32 @@ describe('levelling down from the sheet', () => {
     expect(JSON.stringify(gm.take('chat'))).toMatch(/Hero goes back to level 2 \(fighter 2\)/i);
   });
 
+  it('undoes a level up exactly: the rolled hit points and the raised score', () => {
+    const ana = seat('ana');
+    ana.receive({ t: 'levelUp', token: 'hero', class: 'fighter', hp: 'roll', improvement: { str: 2 } });
+    ana.receive({ t: 'levelDown', token: 'hero', class: 'fighter' });
+    expect(errors(ana)).toEqual([]);
+    const stats = store.actors.get('hero')!.stats!;
+    expect(stats.classes).toEqual([{ class: 'fighter', level: 3 }]);
+    expect(stats.abilities?.str).toBe(16);
+    expect(stats.maxHp).toBe(28);
+    expect(stats.levelLog).toBeUndefined();
+  });
+
+  it('takes the hit points and ability points the owner names for a level it has no record of', () => {
+    const ana = seat('ana');
+    ana.receive({
+      t: 'editToken',
+      token: 'hero',
+      patch: { stats: { class: 'fighter', level: 3, maxHp: 30, abilities: { str: 18 } } },
+    });
+    ana.receive({ t: 'levelDown', token: 'hero', class: 'fighter', hp: 9, improvement: { str: 2 } });
+    expect(errors(ana)).toEqual([]);
+    const stats = store.actors.get('hero')!.stats!;
+    expect(stats.maxHp).toBe(21);
+    expect(stats.abilities?.str).toBe(16);
+  });
+
   it("refuses someone else's character and a level below 1st", () => {
     const bo = seat('bo');
     const gm = seat('gm');

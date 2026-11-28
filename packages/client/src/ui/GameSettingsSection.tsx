@@ -4,6 +4,7 @@ import type { Session } from '../session/session.ts';
 import { Label } from './kit/label.tsx';
 import { Separator } from './kit/separator.tsx';
 import { ToggleGroup, ToggleGroupItem } from './kit/toggle-group.tsx';
+import { TokenDefaultsSection } from './TokenDefaultsSection.tsx';
 
 // The GM's options for the whole game, in the settings menu: the rules
 // edition it plays and its table rules. Changing them starts every seat over
@@ -76,6 +77,12 @@ export function GameSettingsSection({ session }: Readonly<{ session: Session }>)
         options={flankingOptions()}
         hint={t(`settings.flanking.${settings.flanking}Hint`)}
         onChange={(f) => set({ settings: { flanking: f as GameSettings['flanking'] } })}
+      />
+      <Separator ornate />
+      <TokenDefaultsSection
+        value={settings}
+        onChange={(next) => set({ settings: next })}
+        onApply={() => session.requests.applyTokenDefaults()}
       />
     </section>
   );

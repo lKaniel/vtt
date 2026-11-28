@@ -56,7 +56,7 @@ const editColumns = (): Column[] => [
 export function InventoryTab(props: Readonly<SheetProps>) {
   const { value, update, sheet, edit } = props;
   const [query, setQuery] = useState('');
-  const own = useOwnEditor(value, update);
+  const own = useOwnEditor(value, update, props.session);
   const list = value.inventory ?? [];
   const look = (i: number) => carriedLook(list[i]!, sheet.edition, value);
   const sections = inventorySections(list, sheet.edition, value)

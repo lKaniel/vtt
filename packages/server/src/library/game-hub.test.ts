@@ -164,3 +164,19 @@ describe('the error log of each game', () => {
     expect(await exists(join(dataDir, 'errors', `${id}.json`))).toBe(false);
   });
 });
+
+describe('the chat of each game', () => {
+  it('is kept in the data folder, and comes back when the game opens again', async () => {
+    const running = await hub.open('test');
+    const ws = new FakeSocket();
+    running.game.connect(ws.asWebSocket, running.game.findPlayer('ana')!);
+    ws.receive({ t: 'chat', text: 'remember me' });
+    await hub.close();
+    expect(await exists(join(dataDir, 'chat', 'test.jsonl'))).toBe(true);
+    hub = await startHub();
+    const again = new FakeSocket();
+    const reopened = await hub.open('test');
+    reopened.game.connect(again.asWebSocket, reopened.game.findPlayer('bo')!);
+    expect(again.take('welcome')[0]?.chat.map((m) => m.text)).toEqual(['remember me']);
+  });
+});

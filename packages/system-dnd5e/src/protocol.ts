@@ -187,7 +187,15 @@ export type ClientMessage =
       improvement?: Partial<Record<Ability, number>>;
     }
   /** One level less in `class`, for a character that is only an actor. */
-  | { t: 'levelDown'; token?: string; actor?: string; class: string }
+  | {
+      t: 'levelDown';
+      token?: string;
+      actor?: string;
+      class: string;
+      /** For a level with no record: the hit points and ability points it gave, to take back. */
+      hp?: number;
+      improvement?: Partial<Record<Ability, number>>;
+    }
   /** GM: asks these creatures for a check: each for itself, as a group, or two in a contest. */
   | {
       t: 'requestCheck';
@@ -328,6 +336,8 @@ export type ServerMessage =
     }
   | { t: 'token'; token: TokenView }
   | { t: 'chat'; message: ChatMessage }
+  /** An older page of the chat (oldest first), and whether there is more before it. */
+  | { t: 'chatOlder'; messages: ChatMessage[]; more: boolean }
   | { t: 'combat'; combat: Combat | null }
   /** GM only: an actor was added, changed or removed. */
   | { t: 'actor'; actor: Actor }

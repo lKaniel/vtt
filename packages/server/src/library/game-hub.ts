@@ -10,11 +10,13 @@ import {
   type Player,
   uniqueId,
 } from '@vtt/shared';
+import type { ChatMessage } from '@vtt/system-dnd5e';
 import type { WebSocket } from 'ws';
 import { type BackupInfo, type BackupReason, Backups } from './backups.ts';
 import { foundryWorldTitle, importFoundryWorld, type WorldReport } from '../foundry/foundry-world.ts';
 import { readManifest, reimportFoundryWorld } from '../foundry/foundry-reimport.ts';
 import { Game } from '../game.ts';
+import { ChatFile } from './chat-file.ts';
 import { describeError, ErrorLog } from './error-log.ts';
 import { GameAccess } from './game-access.ts';
 import { unzipGame, writeGame, zipGame } from './game-archive.ts';
@@ -50,6 +52,8 @@ export interface Running {
   game: Game;
   /** What went wrong in it (error-log.ts), for its GMs. */
   errors: ErrorLog;
+  /** Its chat on disk (chat-file.ts). */
+  chat: ChatFile;
   /** Who is connected. */
   /** Each connection's player, and the browser session it came from. */
   sockets: Map<WebSocket, { player: Player; session?: string }>;
@@ -199,12 +203,19 @@ export class GameHub {
     if (this.opts.watch !== false) store.watch();
     const errors = new ErrorLog(this.errorsFile(id ?? store.campaign.id));
     await errors.load();
-    return { store, game: new Game(store, { errors }), errors, sockets: new Map() };
+    const chat = new ChatFile(this.chatFile(id ?? store.campaign.id));
+    const kept = { messages: await chat.load(), keep: (m: readonly ChatMessage[]) => chat.append(m) };
+    return { store, game: new Game(store, { errors, chat: kept }), errors, chat, sockets: new Map() };
   }
 
   /** Where a game's error log is kept: the data folder's errors/, never the game folder. */
   private errorsFile(id: string): string {
     return join(this.opts.dataDir, 'errors', `${id}.json`);
+  }
+
+  /** Where a game's chat is kept: the data folder's chat/, beside the error log. */
+  private chatFile(id: string): string {
+    return join(this.opts.dataDir, 'chat', `${id}.jsonl`);
   }
 
   /** Something went wrong on the server outside a game (`doing`): every open game's GMs are shown it. */
@@ -237,6 +248,7 @@ export class GameHub {
     running.store.close();
     await running.store.flush();
     await running.errors.flush();
+    await running.chat.flush();
   }
 
   private keepBackingUp(id: string): void {
@@ -425,6 +437,7 @@ export class GameHub {
     await this.index.remove(id);
     await rm(dir, { recursive: true, force: true });
     await rm(this.errorsFile(id), { force: true });
+    await rm(this.chatFile(id), { force: true });
   }
 
   /** Replaces the players; a removed one is sent away, their fog deleted and their password dropped. */

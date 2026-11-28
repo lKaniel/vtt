@@ -33,6 +33,8 @@ export const EN_ITEMS = {
   'item.form.noRarity': 'None',
   'item.form.attunement': 'Needs attunement',
   'item.form.whileEquipped': 'While equipped (and attuned, if it needs that)',
+  'item.form.picture': 'Picture',
+  'item.form.pictureHint': 'Upload, pick from the library or paste a web address',
   'compendium.facet.rarity': 'rarity',
   'item.plus': '{n} to attack and damage',
   'item.hit': '{dice} {type} on a hit',

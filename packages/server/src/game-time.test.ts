@@ -200,44 +200,33 @@ describe('what lasts runs out', () => {
   });
 });
 
-describe('rests and rounds move the clock', () => {
-  it('lets 8 hours pass on a long rest and 1 hour on a short one', () => {
+describe('rests leave the clock to the GM; rounds move it', () => {
+  it('lets no time pass on a long or a short rest', () => {
     const gm = seat('gm');
     gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
-    expect(game.clock.now()).toBe(8 * HOUR);
     gm.receive({ t: 'rest', tokens: ['hero'], kind: 'short' });
-    expect(game.clock.now()).toBe(9 * HOUR);
+    expect(game.clock.now()).toBe(0);
   });
 
-  it('gives one long rest in 24 hours: a second the same day does no good and lets no time pass', () => {
+  it('gives the GM a second long rest the same day, with a note that it is one', () => {
     const gm = seat('gm');
     gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
     store.setToken({ ...tok('hero'), hp: 3 });
-    gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
-    expect(errors(gm)[0]).toMatch(/Hero already had a long rest in the last 24 hours/);
-    expect(tok('hero').hp).toBe(3);
-    expect(game.clock.now()).toBe(8 * HOUR);
-    // It counts once it would end a whole day after the last one ended.
-    gm.receive({ t: 'clock', action: { do: 'skip', seconds: 8 * HOUR } });
-    gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
-    expect(tok('hero').hp).toBe(3);
-    gm.receive({ t: 'clock', action: { do: 'skip', seconds: 8 * HOUR } });
-    gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
-    expect(tok('hero').hp).toBeUndefined();
-    expect(game.clock.now()).toBe(32 * HOUR);
-  });
-
-  it('rests the rest of a party when one of them already had their long rest today', () => {
-    const gm = seat('gm');
-    gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
-    store.setToken({ ...tok('hero'), hp: 3 });
-    store.setToken({ ...tok('goblin'), hp: 1 });
     said(gm);
-    gm.receive({ t: 'rest', tokens: ['hero', 'goblin'], kind: 'long' });
-    expect(tok('goblin').hp).toBeUndefined();
-    expect(tok('hero').hp).toBe(3);
+    gm.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
     expect(said(gm).join(' ')).toMatch(/Hero already had a long rest in the last 24 hours/);
-    expect(game.clock.now()).toBe(16 * HOUR);
+    expect(tok('hero').hp).toBeUndefined();
+  });
+
+  it('still refuses a trusted player a second long rest the same day', () => {
+    const gm = seat('gm');
+    gm.receive({ t: 'setRole', player: 'ana', role: 'trusted' });
+    const ana = seat('ana');
+    ana.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
+    store.setToken({ ...tok('hero'), hp: 3 });
+    ana.receive({ t: 'rest', tokens: ['hero'], kind: 'long' });
+    expect(errors(ana)[0]).toMatch(/Hero already had a long rest in the last 24 hours/);
+    expect(tok('hero').hp).toBe(3);
   });
 
   it('holds still in a fight, moves 6 seconds a round and finishes the last one at the end', () => {

@@ -135,3 +135,8 @@ kept per game in `data/errors/<game>.json` (the newest 200, repeats counted).
 An error while the server handles a message is logged there and the game goes
 on; only an uncaught one outside a game still stops the server (Docker starts
 it again).
+
+Each game's chat is kept whole in `data/chat/<game>.jsonl`, one line per
+message as it was posted or last changed, so it survives restarts and
+deploys; a seat joins with the latest 100 messages and loads older ones by
+scrolling the log up.

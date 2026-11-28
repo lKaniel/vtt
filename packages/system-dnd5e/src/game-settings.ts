@@ -1,3 +1,4 @@
+import { DisplayModeSchema } from '@vtt/shared';
 import { z } from 'zod';
 import type { Content } from './content.ts';
 
@@ -13,6 +14,10 @@ export const GameSettingsSchema = z
     encumbrance: z.enum(['capacity', 'variant', 'off']).default('capacity'),
     /** The DMG's optional flanking (flanking.ts): an ally opposite gives melee attacks advantage. */
     flanking: z.enum(['off', 'on']).default('off'),
+    /** New actors and tokens (token-defaults.ts): everyone's ownership level, and when name and bars show. */
+    tokenOwnership: z.enum(['none', 'limited', 'observer']).default('none'),
+    tokenName: DisplayModeSchema.default('owner'),
+    tokenBars: DisplayModeSchema.default('never'),
   })
   .strict();
 export type GameSettings = z.infer<typeof GameSettingsSchema>;

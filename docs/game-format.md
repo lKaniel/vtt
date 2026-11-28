@@ -977,7 +977,13 @@ default: over Strength × 15 lb a character's speed drops to 5 ft),
 `"variant"` (the PHB variant: over Strength × 5 lb speed −10 ft, over × 10 lb
 −20 ft and disadvantage on attacks and on Strength, Dexterity and
 Constitution checks and saves) or `"off"` (weight isn't counted). The same
-menu changes `rules`.
+menu changes `rules`. `"flanking"` turns the DMG's flanking `"on"`.
+`"tokenOwnership"` (`none`, the default, `limited` or `observer`),
+`"tokenName"` (default `owner`) and `"tokenBars"` (default `never`) are what
+new actors and tokens start with: everyone's ownership level and their
+`displayName` and `displayBars`, filled in where a new one says nothing. The
+menu's "Set on every token now" sets them on every actor and token already
+in the game, keeping each seat's own level.
 
 A monster uses the stat block as is. Anything in `stats` overrides it, and
 `hp` tracks damage (leave it out for an unhurt creature), and `tempHp` holds
@@ -1587,11 +1593,12 @@ time at that moment; `speed` is game seconds per real second.
 
 In a fight, and in turn-based mode outside one (the GM's "Turn-based" button:
 the party takes turns), the clock holds still and each round adds 6 seconds;
-`round` is the fight round it last counted. A short rest lets 1 hour pass, a
-long rest 8. Only one long rest in 24 hours does a creature good: it keeps
-`longRestAt`, the clock second its last one ended, and the GM's long rest
-leaves out anyone whose last one ended less than a day before this one would
-(and refuses, letting no time pass, when that is everyone). Everything that lasts has its end on the clock: effects
+`round` is the fight round it last counted. Rests move no time: the GM skips
+the clock by hand. Only one long rest in 24 hours does a creature good: it keeps
+`longRestAt`, the clock second its last one would end (8 hours after it
+started). A trusted player's long rest leaves out anyone whose last one ended
+less than a day before this one would (and refuses when that is everyone); the
+GM's rests them anyway, with a note in chat. Everything that lasts has its end on the clock: effects
 (`endsAt`), concentration and summons (`concentration.endsAt`,
 `summon.endsAt`), templates, and lights with `lasts` (placed ones and the
 light a token carries: a lit torch burns for an hour, a lantern for 6). Gear

@@ -9,6 +9,8 @@ import { Textarea } from '../kit/textarea.tsx';
 import { ChangeRows } from './ChangeRows.tsx';
 import { type Checks, choices, Field, Problem, useChecked, NameField } from './fields.tsx';
 import { WeaponFields } from './WeaponForm.tsx';
+import { MediaInput } from '../MediaPicker.tsx';
+import type { Session } from '../../session/session.ts';
 
 type Armor = Extract<Item, { type: 'armor' }>;
 type Gear = Extract<Item, { type: 'gear' }>;
@@ -60,7 +62,11 @@ const itemChecks: Checks<Item> = {
 };
 
 /** A homemade item: what it is, and what it does as gear, a weapon or armour. */
-export function ItemForm({ item, onSave }: Readonly<{ item: Item; onSave: (item: Item) => void }>) {
+export function ItemForm({
+  item,
+  onSave,
+  session,
+}: Readonly<{ item: Item; onSave: (item: Item) => void; session?: Session }>) {
   const { draft, change, replace, problem } = useChecked<Item>(item, itemChecks, onSave);
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -79,6 +85,19 @@ export function ItemForm({ item, onSave }: Readonly<{ item: Item; onSave: (item:
       <Field label={t('itemForm.weightLb')}>
         <NumberField value={draft.weight} min={0} onValueChange={(weight) => change({ weight })} />
       </Field>
+      {session && (
+        <Field label={t('item.form.picture')} wide group>
+          <MediaInput
+            key={draft.img ?? ''}
+            session={session}
+            kind="image"
+            value={draft.img ?? ''}
+            label={t('item.form.picture')}
+            placeholder={t('item.form.pictureHint')}
+            onChange={(img) => change({ img: img || undefined })}
+          />
+        </Field>
+      )}
       {draft.type === 'gear' && <GearFields gear={draft} change={change} />}
       {draft.type === 'weapon' && <WeaponFields weapon={draft} change={change} />}
       {draft.type === 'armor' && <ArmorFields armor={draft} change={change} />}

@@ -3,10 +3,13 @@ import { chatFor, type Player, type RollMode, withMode } from '@vtt/shared';
 import { type ChatMessage, disguiseText, type ServerMessage, type Token } from '@vtt/system-dnd5e';
 import { chatMessage } from './actions/chat-command.ts';
 
-// The game's chat: the last 200 messages, sent to everyone allowed to read
-// each one, and cards the game itself posts (initiative, attacks, time).
+// The game's chat: every message, sent to everyone allowed to read each one,
+// and cards the game itself posts (initiative, attacks, time). Its keeper
+// (chat-file.ts) writes each new or changed message to disk; a seat gets the
+// latest page when it joins and older pages as it scrolls up.
 
-const CHAT_HISTORY = 200;
+/** How many messages a page of history holds. */
+const CHAT_PAGE = 100;
 
 type Wearer = Pick<Token, 'name' | 'looks' | 'look'>;
 
@@ -24,8 +27,16 @@ interface Seat {
   rollMode?: RollMode;
 }
 
+/** The chat kept on disk (chat-file.ts): what it held, and where new and changed messages go. */
+export interface KeptChat {
+  messages: readonly ChatMessage[];
+  keep: (changed: readonly ChatMessage[]) => void;
+}
+
 export class ChatLog<C extends Seat> {
   private messages: ChatMessage[] = [];
+  /** Hears each message as it is posted or changed, to keep it (chat-file.ts). */
+  keep: (changed: readonly ChatMessage[]) => void = () => undefined;
 
   constructor(
     private seats: () => Iterable<C>,
@@ -44,6 +55,30 @@ export class ChatLog<C extends Seat> {
     return this.messages;
   }
 
+  /** Starts from the messages kept on disk, and keeps the new ones there; none: only in memory. */
+  restore(kept: KeptChat | undefined): void {
+    if (!kept) return;
+    this.messages = [...kept.messages];
+    this.keep = kept.keep;
+  }
+
+  /**
+   * Up to `size` of the messages `player` may read from before the one with
+   * id `before` (none: the newest), oldest first, and whether older ones are left.
+   */
+  page(player: Player, before?: string, size = CHAT_PAGE): { messages: ChatMessage[]; more: boolean } {
+    const end = before === undefined ? this.messages.length : this.messages.findIndex((m) => m.id === before);
+    if (end < 0) return { messages: [], more: false };
+    const out: ChatMessage[] = [];
+    let i = end - 1;
+    for (; i >= 0 && out.length < size; i--) {
+      const shown = chatFor(this.messages[i]!, player);
+      if (shown) out.push(shown);
+    }
+    const more = this.messages.slice(0, i + 1).some((m) => chatFor(m, player));
+    return { messages: out.toReversed(), more };
+  }
+
   /** What a player typed; a message (thrown) when it can't be read. */
   say(seat: C, text: string): void {
     if (text) this.post(chatMessage(seat.player, text, seat.rollMode));
@@ -53,7 +88,7 @@ export class ChatLog<C extends Seat> {
   post(sent: ChatMessage): void {
     const message = this.disguise(sent);
     this.messages.push(message);
-    if (this.messages.length > CHAT_HISTORY) this.messages.shift();
+    this.keep([message]);
     this.broadcast(message);
   }
 
@@ -63,6 +98,7 @@ export class ChatLog<C extends Seat> {
     const at = this.messages.findIndex((m) => m.id === message.id);
     if (at < 0) return this.post(sent);
     this.messages[at] = message;
+    this.keep([message]);
     this.broadcast(message);
   }
 
@@ -75,7 +111,9 @@ export class ChatLog<C extends Seat> {
 
   /** The GM undid (or redid) the action these cards report. */
   undone(ids: string[], undone: boolean): void {
-    for (const m of this.messages) if (ids.includes(m.id)) m.undone = undone || undefined;
+    const marked = this.messages.filter((m) => ids.includes(m.id));
+    for (const m of marked) m.undone = undone || undefined;
+    this.keep(marked);
     for (const c of this.seats()) this.send(c, { t: 'chatUndone', ids, undone });
   }
 }

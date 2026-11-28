@@ -17,6 +17,7 @@ import type { GameStore } from '../store/game-store.ts';
 import { sceneOf } from '../actions/scene-actions.ts';
 import { HttpError, parseBody, send } from './http-json.ts';
 import type { GameCall } from './lobby-api.ts';
+import { newWithDefaults } from '../actions/token-defaults.ts';
 import { homebrewFor, withCurrentHomebrew } from '../library/roster-homebrew.ts';
 
 // What a player does for themselves at a game, as JSON over HTTP: their
@@ -179,5 +180,5 @@ function place(store: GameStore, c: Character): void {
   const at = freeSquare(store.world.start, taken, store.world.gridSize);
   const actor = store.actors.get(c.id);
   const fromActor = actor && resolveToken({ id: c.id, x: at[0], y: at[1], actor: c.id, linked: true }, actor).token;
-  store.setToken(fromActor ? characterBack(c, fromActor) : characterOnMap(c, undefined, at));
+  store.setToken(fromActor ? characterBack(c, fromActor) : newWithDefaults(store, characterOnMap(c, undefined, at)));
 }

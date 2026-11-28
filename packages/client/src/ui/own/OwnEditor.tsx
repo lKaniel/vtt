@@ -9,6 +9,7 @@ import { ItemForm } from './ItemForm.tsx';
 import { SpellForm } from './SpellForm.tsx';
 import type { Draft } from '../sheet-model.ts';
 import { t } from '../../i18n/index.ts';
+import type { Session } from '../../session/session.ts';
 
 /** Which own entry is open in the editor. */
 interface Editing {
@@ -23,8 +24,9 @@ function OwnEditor({
   value,
   update,
   editing,
+  session,
   onClose,
-}: Readonly<{ value: Draft; update: Update; editing: Editing | undefined; onClose: () => void }>) {
+}: Readonly<{ value: Draft; update: Update; editing: Editing | undefined; session?: Session; onClose: () => void }>) {
   const entry = editing && value.own?.[`${editing.kind}s`]?.find((x) => x.id === editing.id);
   return (
     <Dialog open={!!entry} onOpenChange={(open) => !open && onClose()}>
@@ -32,7 +34,7 @@ function OwnEditor({
         <DialogContent className="w-[min(620px,calc(100vw-32px))]">
           <DialogTitle>{t('own.editTitle', { kind: t(TITLES[editing.kind]), name: entry.name })}</DialogTitle>
           <DialogDescription>{t('own.editHint')}</DialogDescription>
-          <OwnForm editing={editing} entry={entry} update={update} />
+          <OwnForm editing={editing} entry={entry} update={update} session={session} />
         </DialogContent>
       )}
     </Dialog>
@@ -43,9 +45,10 @@ function OwnForm({
   editing,
   entry,
   update,
-}: Readonly<{ editing: Editing; entry: Item | Spell | Feature; update: Update }>) {
+  session,
+}: Readonly<{ editing: Editing; entry: Item | Spell | Feature; update: Update; session?: Session }>) {
   const save = (next: Item | Spell | Feature) => update((d) => changeOwn(d, editing.kind, next as never), false);
-  if (editing.kind === 'item') return <ItemForm key={entry.id} item={entry as Item} onSave={save} />;
+  if (editing.kind === 'item') return <ItemForm key={entry.id} item={entry as Item} onSave={save} session={session} />;
   if (editing.kind === 'spell') return <SpellForm key={entry.id} spell={entry as Spell} onSave={save} />;
   return <FeatureForm key={entry.id} feature={entry as Feature} onSave={save} />;
 }
@@ -54,14 +57,22 @@ function OwnForm({
  * Making things on a sheet: `create` adds a blank one and opens it, `open`
  * opens one made earlier; render `dialog` once on the page.
  */
-export function useOwnEditor(value: Draft, update: Update) {
+export function useOwnEditor(value: Draft, update: Update, session?: Session) {
   const [editing, setEditing] = useState<Editing>();
   const create = (kind: OwnKind) => {
     const { id } = makeOwn(value, kind);
     update((d) => makeOwn(d, kind).sheet, true);
     setEditing({ kind, id });
   };
-  const dialog = <OwnEditor value={value} update={update} editing={editing} onClose={() => setEditing(undefined)} />;
+  const dialog = (
+    <OwnEditor
+      value={value}
+      update={update}
+      editing={editing}
+      session={session}
+      onClose={() => setEditing(undefined)}
+    />
+  );
   return { create, open: (kind: OwnKind, id: string) => setEditing({ kind, id }), dialog };
 }
 

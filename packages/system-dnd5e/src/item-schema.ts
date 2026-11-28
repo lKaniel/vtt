@@ -53,6 +53,8 @@ const itemBase = {
   /** What it costs in a shop, in gold pieces (0.1 is a silver piece); magic items have none. */
   price: z.number().nonnegative().optional(),
   description: z.string().optional(),
+  /** Its picture (an upload, a pack picture or a web address); missing: the painted icon by its id or name. */
+  img: z.string().optional(),
   /** What sort of thing it is, for the compendium: potion, ring, wand, tool, ammunition... */
   group: z.string().optional(),
   rarity: RaritySchema.optional(),

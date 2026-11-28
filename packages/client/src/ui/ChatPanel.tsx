@@ -1,6 +1,6 @@
 import type { AttackLog, ChatMessage, SpellLog } from '@vtt/system-dnd5e';
 import type { DiceTerm } from '@vtt/shared';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { assetUrl } from '../assets.ts';
 import type { Session } from '../session/session.ts';
 import type { ApplyHow } from '../session/session-actions.ts';
@@ -29,6 +29,7 @@ import { SelectField } from './kit/select.tsx';
 import { HIDDEN_ROLL, modeNote, ROLL_MODE_OPTIONS } from '../play/roll-mode.ts';
 import type { RollMode } from '@vtt/shared';
 import { Pressable } from './kit/pressable.tsx';
+import { useChatScroll } from './chat-scroll.ts';
 
 const QUICK_DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
 
@@ -57,11 +58,7 @@ function Library({ tab, session }: Readonly<{ tab: Exclude<Tab, 'Adventure log'>
 
 function Log({ session }: Readonly<{ session: Session }>) {
   const [text, setText] = useState('');
-  const list = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [session.chat.length]);
+  const { list, onScroll } = useChatScroll(session);
 
   const submit = (e: React.SubmitEvent) => {
     e.preventDefault();
@@ -72,7 +69,7 @@ function Log({ session }: Readonly<{ session: Session }>) {
 
   return (
     <>
-      <div className="chat-list" ref={list}>
+      <div className="chat-list" ref={list} onScroll={onScroll}>
         {session.chat.length === 0 && (
           <p className="muted">
             Type to chat. Roll with /r 1d20+5; /gmr, /br and /sr roll once for the GM, blind or for yourself.

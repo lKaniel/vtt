@@ -60,14 +60,15 @@ describe('characters', () => {
     const ana = await api.joined('test', 'ana');
     const id = ((await ana('POST', base, sorcerer)).json.character as Json).id as string;
     expect((await ana('POST', '/api/games/test/bring', { character: id })).status).toBe(200);
+    // New creatures get the game's token defaults: no one else sees the sheet.
     expect(store.tokens.get(id)).toMatchObject({
       name: 'Vex',
       actor: id,
       linked: true,
-      ownership: { default: 'limited', ana: 'owner' },
+      ownership: { default: 'none', ana: 'owner' },
       stats: { classes: [{ class: 'sorcerer', level: 1, subclass: 'draconic-bloodline' }] },
     });
-    expect(store.actors.get(id)).toMatchObject({ name: 'Vex', ownership: { default: 'limited', ana: 'owner' } });
+    expect(store.actors.get(id)).toMatchObject({ name: 'Vex', ownership: { default: 'none', ana: 'owner' } });
     const bo = await api.joined('test', 'bo');
     expect((await bo('POST', '/api/games/test/bring', { character: id })).status).toBe(404);
   });

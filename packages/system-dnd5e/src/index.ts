@@ -76,6 +76,7 @@ export * from './foundry-actor.ts';
 export * from './automation.ts';
 export * from './carrying.ts';
 export * from './game-settings.ts';
+export * from './token-defaults.ts';
 export * from './animations.ts';
 export * from './auras.ts';
 export * from './piles.ts';

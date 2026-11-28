@@ -7,6 +7,7 @@ import type { Ability } from './stats-schema.ts';
 import type { Token } from './token-schema.ts';
 import { type Skill, SKILLS } from './origins.ts';
 import { checkAbilityMod } from './unarmed.ts';
+import { changed } from './effect-changes.ts';
 
 // Ability checks and skill checks: rolled from the sheet, asked for by the
 // GM (each creature for itself, as a group, or as a contest between two).
@@ -50,8 +51,20 @@ function proficiencyFor(token: Pick<Token, 'stats'>, sheet: CheckSheet, check: C
 /** The check's bonus: the ability modifier, plus proficiency in the skill; a save's bonus from the sheet. */
 export function checkBonus(token: Pick<Token, 'stats'>, sheet: CheckSheet, check: CheckKind): number {
   if (check.save) return sheet.saves[check.ability];
-  if (check.free && check.skill) return token.stats?.skillValues?.[check.skill] ?? 0;
-  return checkAbilityMod(sheet, check.ability) + proficiencyFor(token, sheet, check);
+  if (check.free && check.skill) return skillChanged(token.stats?.skillValues?.[check.skill] ?? 0, sheet, check.skill);
+  const base = checkAbilityMod(sheet, check.ability) + proficiencyFor(token, sheet, check);
+  const checked = changed(
+    changed(base, sheet.effects ?? [], 'checks.all'),
+    sheet.effects ?? [],
+    `checks.${check.ability}`,
+  );
+  return check.skill ? skillChanged(checked, sheet, check.skill) : checked;
+}
+
+/** A skill's bonus after effects' changes to all skills and to this one (a hat's +1 Intimidation). */
+function skillChanged(bonus: number, sheet: CheckSheet, skill: string): number {
+  const effects = sheet.effects ?? [];
+  return changed(changed(bonus, effects, 'skills.all'), effects, `skills.${skill}`);
 }
 
 /** A passive score (passive Perception): 10 plus the skill's bonus. */

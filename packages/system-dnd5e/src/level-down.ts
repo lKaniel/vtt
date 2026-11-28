@@ -7,7 +7,7 @@ import { abilityMod, fitScores } from './creature-math.ts';
 import { classLevels } from './multiclass.ts';
 import { originsFor } from './origins.ts';
 import type { Class } from './spell-schema.ts';
-import { AbilitiesSchema, type Edition, type Stats } from './stats-schema.ts';
+import { ABILITIES, AbilitiesSchema, type Ability, type Edition, type LevelStep, type Stats } from './stats-schema.ts';
 
 // Taking a level back (a level gained by mistake, a GM's ruling): the
 // reverse of a level up, for characters made with the creator (their build
@@ -94,24 +94,71 @@ function fittingSpells(c: Character, p: Parts): string[] {
   return allowed.filter((id) => cantrips.includes(id) || spells.includes(id));
 }
 
-/** An actor's stats a level lower in `classId`; throws an Error when it can't be. */
-export function levelDownActor(stats: Stats, classId: string, content: Content): Stats {
+/** What to take back when a level has no record: the hit points (else the average) and ability points the GM names. */
+export interface LevelTakeBack {
+  hp?: number;
+  improvement?: Partial<Record<Ability, number>>;
+}
+
+/** The last level up in `classId` the stats remember, and where it is in the log. */
+function lastStep(stats: Stats, classId: string): { step: LevelStep; at: number } | undefined {
+  const log = stats.levelLog ?? [];
+  const at = log.findLastIndex((s) => s.class === classId);
+  return at < 0 ? undefined : { step: log[at]!, at };
+}
+
+/** The level's hit points as an average of its hit die and Constitution (at least 1). */
+function averageHp(stats: Stats, hitDie: number): number {
+  const con = abilityMod(AbilitiesSchema.parse(fitScores({ ...stats.abilities })).con);
+  return Math.max(1, averageHitDie(hitDie) + con);
+}
+
+/** What level down in `classId` would take back: the hit points it remembers, or the average when it has no record. */
+export function levelDownPlan(stats: Stats, classId: string, content: Content): { recorded: boolean; hp: number } {
+  const at = classLevels({ stats }, content).find((l) => l.id === classId);
+  const id = at?.cls?.id ?? classId;
+  const found = lastStep(stats, id);
+  if (found) return { recorded: true, hp: found.step.hp ?? 0 };
+  return { recorded: false, hp: averageHp(stats, at?.cls?.hitDie ?? 8) };
+}
+
+/**
+ * An actor's stats a level lower in `classId`; throws an Error when it can't
+ * be. A level up the stats remember is taken back exactly (its hit points,
+ * ability points and subclass); one they don't takes `given`, else the
+ * average hit points.
+ */
+export function levelDownActor(stats: Stats, classId: string, content: Content, given: LevelTakeBack = {}): Stats {
   const levels = classLevels({ stats }, content);
   const total = levels.reduce((n, l) => n + l.level, 0);
   const at = levels.find((l) => l.id === classId);
   checkLevels('The character', total, !!at, classId);
+  const id = at!.cls?.id ?? classId;
+  const found = lastStep(stats, id);
   const due = subclassLevel(at!.cls, at!.id, content.edition);
+  // The lowered class keeps its subclass only at its level, and when this level didn't bring it.
+  const loses = (l: { class: string; level: number }) => l.class === id && (l.level < due || !!found?.step.subclass);
   const classes = levels
     .map((l) => ({ class: l.cls?.id ?? l.id, level: l.id === classId ? l.level - 1 : l.level, subclass: l.subclass }))
     .filter((l) => l.level > 0)
-    .map(({ subclass, ...l }) => ({ ...l, ...(subclass && (l.class !== classId || l.level >= due) && { subclass }) }));
-  const { class: _class, level: _level, ...rest } = stats;
-  return { ...rest, classes, ...lowerHp(stats, at!.cls?.hitDie ?? 8) };
+    .map(({ subclass, ...l }) => ({ ...l, ...(subclass && !loses(l) && { subclass }) }));
+  const { class: _class, level: _level, levelLog: _log, ...rest } = stats;
+  const taken: LevelTakeBack = found ? { hp: found.step.hp ?? 0, improvement: found.step.improvement } : given;
+  const hp = taken.hp ?? averageHp(stats, at!.cls?.hitDie ?? 8);
+  const log = (stats.levelLog ?? []).filter((_, i) => i !== found?.at);
+  return {
+    ...rest,
+    classes,
+    ...(log.length && { levelLog: log }),
+    ...lowered(stats, hp, taken.improvement),
+  };
 }
 
-/** A written maximum loses the level's average hit points and Constitution. */
-function lowerHp(stats: Stats, hitDie: number): Pick<Stats, 'maxHp'> {
-  if (stats.maxHp === undefined) return {};
-  const con = abilityMod(AbilitiesSchema.parse(fitScores({ ...stats.abilities })).con);
-  return { maxHp: Math.max(1, stats.maxHp - Math.max(1, averageHitDie(hitDie) + con)) };
+/** A written maximum less `hp`, and the abilities less the points a level gave. */
+function lowered(stats: Stats, hp: number, improvement: LevelTakeBack['improvement']): Partial<Stats> {
+  const maxHp = stats.maxHp === undefined ? {} : { maxHp: Math.max(1, stats.maxHp - hp) };
+  if (!improvement || !Object.values(improvement).some(Boolean)) return maxHp;
+  const scores = AbilitiesSchema.parse(fitScores({ ...stats.abilities }));
+  const abilities = Object.fromEntries(ABILITIES.map((a) => [a, Math.max(1, scores[a] - (improvement[a] ?? 0))]));
+  return { ...maxHp, abilities: AbilitiesSchema.parse(abilities) };
 }

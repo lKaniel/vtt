@@ -16,6 +16,7 @@ import { tokenLabel } from './token-label.ts';
 import { clickToken } from '../play/map-clicks.ts';
 import type { Session } from '../session/session.ts';
 import { applyTokenFilter, drawTokenRing, faceScale, onlookerOf } from './token-face.ts';
+import { drawFallen } from './fallen-mark.ts';
 import type { Viewer } from './Vision.ts';
 import { TokenDress } from './token-dress.ts';
 import { spaceKey } from '../play/space-pan.ts';
@@ -406,10 +407,11 @@ function redrawStatus(view: Sprite): void {
   view.status.clear();
   if (view.token.ring) drawTokenRing(view.status, view.r, view.token.ring, view.token.color);
   if (view.showBar) drawStatus(view.status, view, view.r);
+  drawFallen(view.status, view.token.fallen, view.r);
   drawEffects(view.status, view.token, view.r);
 }
 
-/** A hit point bar across the token's feet, with a pale trail of what was just lost, and a cross over creatures that are down. */
+/** A hit point bar across the token's feet, with a pale trail of what was just lost (the fallen wear their own mark: fallen-mark.ts). */
 function drawStatus(g: Graphics, { bar }: Sprite, r: number): void {
   if (!bar) return;
   const share = bar.shown;
@@ -418,9 +420,6 @@ function drawStatus(g: Graphics, { bar }: Sprite, r: number): void {
   g.rect(-w / 2, y, w, 10).fill({ color: 0x000000, alpha: 0.7 });
   if (bar.trail > share) g.rect(-w / 2, y, w * bar.trail, 10).fill({ color: 0xf2e3c0, alpha: 0.85 });
   g.rect(-w / 2, y, w * share, 10).fill(barColor(share));
-  if (share > 0) return;
-  const c = r * 0.5;
-  g.moveTo(-c, -c).lineTo(c, c).moveTo(c, -c).lineTo(-c, c).stroke({ width: 8, color: 0x000000, alpha: 0.8 });
 }
 
 /** Small dots over the disc, one per effect (red for conditions), and a blue ring while concentrating. */

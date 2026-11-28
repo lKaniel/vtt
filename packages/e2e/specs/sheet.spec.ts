@@ -205,11 +205,15 @@ test("a player takes back a level from their character's sheet", async ({ page }
   await atTable(page, PLAYER_2);
   const sheet = await openBram(page);
   await expect(sheet).toContainText('Level 3 Fighter');
+  const maxHp = () => page.evaluate(() => vtt.token('bram')?.sheet?.maxHp);
+  const before = (await maxHp())!;
   await sheet.getByRole('button', { name: 'Level down' }).click();
-  await page
-    .getByRole('dialog', { name: 'Bram: level down' })
-    .getByRole('button', { name: 'Go back to level 2' })
-    .click();
+  const dialog = page.getByRole('dialog', { name: 'Bram: level down' });
+  // A level from before levels were recorded: the player says what it gave.
+  await expect(dialog).toContainText('before levels were recorded');
+  await dialog.getByRole('textbox', { name: 'Hit points it gave' }).fill('4');
+  await dialog.getByRole('button', { name: 'Go back to level 2' }).click();
   await expect(sheet).toContainText('Level 2 Fighter');
+  await expect.poll(maxHp).toBe(before - 4);
   await expect(chatLog(page)).toContainText('Bram goes back to level 2');
 });

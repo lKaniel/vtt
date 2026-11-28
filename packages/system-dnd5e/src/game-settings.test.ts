@@ -26,9 +26,14 @@ const carrying = (qty: number) =>
 
 describe('game settings', () => {
   it('fill in the defaults and drop what the system does not know', () => {
-    expect(gameSettingsOf(undefined)).toEqual({ encumbrance: 'capacity', flanking: 'off' });
-    expect(gameSettingsOf({ encumbrance: 'variant' })).toEqual({ encumbrance: 'variant', flanking: 'off' });
-    expect(gameSettingsOf({ encumbrance: 'heavy' })).toEqual({ encumbrance: 'capacity', flanking: 'off' });
+    const tokens = { tokenOwnership: 'none', tokenName: 'owner', tokenBars: 'never' };
+    expect(gameSettingsOf(undefined)).toEqual({ encumbrance: 'capacity', flanking: 'off', ...tokens });
+    expect(gameSettingsOf({ encumbrance: 'variant' })).toEqual({ encumbrance: 'variant', flanking: 'off', ...tokens });
+    expect(gameSettingsOf({ encumbrance: 'heavy', tokenBars: 'often' })).toEqual({
+      encumbrance: 'capacity',
+      flanking: 'off',
+      ...tokens,
+    });
   });
 });
 

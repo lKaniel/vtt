@@ -39,11 +39,11 @@ export function levelUp(table: Table, player: Player, msg: LevelUp): void {
   });
 }
 
-/** Takes a level back (the owner or the GM): the class level and its average hit points. */
+/** Takes a level back (the owner or the GM): what the level up gave as it remembers it, else what the message names. */
 export function levelDown(table: Table, player: Player, msg: LevelDown): void {
   const { sheet, save, stats } = characterOf(table, player, msg, 'has no class levels to take back');
   ruled(() => {
-    const lower = levelDownActor(stats, msg.class, table.content(sheet));
+    const lower = levelDownActor(stats, msg.class, table.content(sheet), { hp: msg.hp, improvement: msg.improvement });
     save(lower);
     table.note(`${sheet.name} goes back to level ${characterLevel(lower)} (${classesText(lower)})`);
   });

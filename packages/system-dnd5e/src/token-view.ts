@@ -5,6 +5,7 @@ import type { Token } from './token-schema.ts';
 import { sensesOf } from './perception.ts';
 import { type AuraRing, auraRings } from './auras.ts';
 import { disguised } from './disguise.ts';
+import { type Fallen, fallenOf } from './deaths.ts';
 
 /** How hurt a creature looks to someone who can't see its hit points. */
 export type Health = 'unhurt' | 'hurt' | 'bloodied' | 'down';
@@ -15,6 +16,8 @@ export interface TokenView extends Token {
   sheet?: Creature;
   /** For everyone else, only how hurt it looks. */
   health?: Health;
+  /** At 0 hit points, for everyone: dying, stable or dead (deaths.ts). */
+  fallen?: Fallen;
   /** The monster's painted token, drawn when the token has no `img` of its own. */
   art?: string;
   /** What it perceives, for its controllers: the map draws their darkvision and blindsight. */
@@ -31,6 +34,11 @@ export function healthOf(hp: number, maxHp: number): Health {
   return hp <= maxHp / 2 ? 'bloodied' : 'hurt';
 }
 
+const fallen = (token: Token, sheet: Creature) => {
+  const how = fallenOf(token, sheet.hp);
+  return how ? { fallen: how } : {};
+};
+
 /** What `player` may know about `token`: its sheet if they control it, else just how hurt it looks and the look it wears. */
 export function viewToken(token: Token, player: Player, content: Content): TokenView {
   if (canObserve(token, player)) return fullView(token, content);
@@ -41,7 +49,7 @@ function fullView(token: Token, content: Content): TokenView {
   const sheet = resolveCreature(token, content);
   if (!sheet) return token;
   const senses = sheet.senses ?? sensesOf(token, token.monster ? content.monsters.get(token.monster) : undefined);
-  return { ...token, ...lookOf(token, sheet, content), sheet, senses };
+  return { ...token, ...lookOf(token, sheet, content), sheet, senses, ...fallen(token, sheet) };
 }
 
 /** The monster's painted token and the auras it gives off, which everyone who sees it sees. */
@@ -69,5 +77,10 @@ function outsideView(token: Token, content: Content): TokenView {
     biography: _b,
     ...visible
   } = token;
-  return { ...visible, ...lookOf(token, sheet, content), health: healthOf(sheet.hp, sheet.maxHp) };
+  return {
+    ...visible,
+    ...lookOf(token, sheet, content),
+    health: healthOf(sheet.hp, sheet.maxHp),
+    ...fallen(token, sheet),
+  };
 }

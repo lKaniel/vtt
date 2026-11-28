@@ -2,6 +2,7 @@ import type { Senses } from '@vtt/shared';
 import type { Content } from './content.ts';
 import { withBasicActions } from './basic-actions.ts';
 import { encumbrance } from './carrying.ts';
+import { withSpellAndDamageChanges } from './sheet-changes.ts';
 import { ammunitionPlus, otherSpeeds, wearing, withItemBonuses, withWeaponMagic } from './worn-items.ts';
 import { offHandAttacks } from './two-weapon.ts';
 import { makesDeathSaves } from './deaths.ts';
@@ -169,7 +170,7 @@ export function resolveCreature(raw: Token, books: Content): Creature | undefine
   };
   const trained = { ...base, effects: [...base.effects, ...armorEffects(training, gear.armor)] };
   const styled = withFightingStyles(
-    withUnarmed(applyEffects(withItemBonuses(trained, token, content))),
+    withUnarmed(withSpellAndDamageChanges(applyEffects(withItemBonuses(trained, token, content)))),
     armorWeight(gear.armor),
   );
   const carrying = withCarrying(styled, token, { monster, content });
@@ -409,7 +410,8 @@ function creatureAttacks(
   const level = characterLevel(stats) ?? 0;
   const fromWeapons = weapons.map((w) => {
     const trained = trainedWithWeapon(training, w) ? proficiency : 0;
-    return withWeaponMagic(weaponAttack(w, { abilities, proficiency: trained, level }), w, ammo);
+    const attack = withWeaponMagic(weaponAttack(w, { abilities, proficiency: trained, level }), w, ammo);
+    return w.img ? { ...attack, img: w.img } : attack;
   });
   const natural = monster?.attacks ?? (fromWeapons.length ? [] : [unarmedStrike(abilities, proficiency)]);
   return [...natural, ...fromWeapons, ...offHandAttacks(fromWeapons, abilities), ...(stats.attacks ?? [])];

@@ -58,4 +58,10 @@ export const EN_BITS = {
   'journal.objectiveHint': 'New objective, then Enter',
   'journal.objective': 'New objective',
   'panel.resize': 'Drag to widen the panel',
+  'settings.tokens': 'New tokens',
+  'settings.tokensHint': 'What new actors and tokens start with; each sheet can still change its own.',
+  'settings.tokenOwnership': 'Everyone else',
+  'settings.tokensApply': 'Set on every token now',
+  'settings.tokensApplyHint':
+    'Sets these on every actor and token already in the game. Players keep the creatures they own.',
 } as const;
