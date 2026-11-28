@@ -10,7 +10,7 @@ import { Badge } from '../kit/badge.tsx';
 import { Button } from '../kit/button.tsx';
 import { SelectField } from '../kit/select.tsx';
 import { type DirEntry, directoryTree, filterCounts, narrowed } from './directory-tree.ts';
-import { carriesMove, moveOf } from './drag.ts';
+import { carriesMove, edgeScroll, moveOf } from './drag.ts';
 import { Entries } from './DirectoryEntries.tsx';
 import { FolderSection } from './DirectoryFolders.tsx';
 import type { MenuEntry } from './menu.tsx';
@@ -218,6 +218,8 @@ function RootDrop({ ctx, children }: Readonly<{ ctx: ListContext; children: Reac
     <div
       className="lib-scroll"
       onDragOver={(e) => {
+        // Dragged near an edge, the list scrolls, so a far folder can be reached.
+        e.currentTarget.scrollTop += edgeScroll(e.currentTarget.getBoundingClientRect(), e.clientY);
         if (editable && carriesMove(e)) e.preventDefault();
       }}
       onDrop={(e) => {

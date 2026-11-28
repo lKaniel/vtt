@@ -65,7 +65,10 @@ export interface MenuApi {
     open(token: string, screen: Point): void;
     readonly observing?: string;
     observe(token: string | undefined): void;
+    setCombatant(token: string, on: boolean): void;
   };
+  /** The fight going on, if one is (its initiative order). */
+  readonly combat: { readonly order: readonly { token: string }[] } | null;
   /** Journal entries and pictures (see session-journal.ts); show is the GM's, for every player. */
   readonly journal: {
     open(entry: string, page?: string): void;
@@ -158,10 +161,30 @@ registerMenu('token', (t, api) => {
     targetEntry(id, api),
     api.isGm() && observeEntry(id, api),
     artEntry(t.token, api),
-    ...(api.isGm() ? pileEntries(t.token?.pile, api) : []),
-    ...(api.isGm() ? linkEntries(t.token, api) : []),
+    ...(api.isGm() ? gmTokenEntries(t, id, api) : []),
   ];
 });
+
+/** The GM's last entries on a token: piles, the tie to its actor, the initiative order. */
+const gmTokenEntries = (t: MenuTarget, id: string, api: MenuApi): Entry[] => [
+  ...pileEntries(t.token?.pile, api),
+  ...linkEntries(t.token, api),
+  initiativeEntry(t, id, api),
+];
+
+/** GM, in a fight: puts the selected creatures in the initiative order, or takes them out (by the one clicked). */
+function initiativeEntry(t: MenuTarget, id: string, api: MenuApi): Entry {
+  const order = api.combat?.order;
+  if (!order || t.token?.pile) return undefined;
+  const ids = t.docs.length ? t.docs.map((d) => d.ref.id) : [id];
+  const inOrder = (each: string) => order.some((e) => e.token === each);
+  const fighting = inOrder(id);
+  return {
+    label: fighting ? 'Remove from initiative' : 'Add to initiative',
+    run: () =>
+      ids.filter((each) => inOrder(each) === fighting).forEach((each) => api.hud.setCombatant(each, !fighting)),
+  };
+}
 
 /**
  * GM: a token's tie to its actor, as Foundry's "Link actor data". A linked

@@ -57,4 +57,5 @@ export const EN_BITS = {
   'journal.undate': 'Remove the date',
   'journal.objectiveHint': 'New objective, then Enter',
   'journal.objective': 'New objective',
+  'panel.resize': 'Drag to widen the panel',
 } as const;

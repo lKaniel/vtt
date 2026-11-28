@@ -171,7 +171,7 @@
 .chat {
   top: 8px;
   right: 8px;
-  width: 320px;
+  width: var(--panel-w, 320px);
   height: calc(100vh - 16px);
 }
 .chat.closed {
@@ -322,7 +322,7 @@
    the middle and sits over the panel's foot, so neither covers the map more. */
 
 .game {
-  --side-w: 336px;
+  --side-w: calc(var(--panel-w, 320px) + 16px);
 }
 .game:has(.chat.closed) {
   --side-w: 56px;

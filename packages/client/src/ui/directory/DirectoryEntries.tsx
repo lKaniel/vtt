@@ -52,7 +52,8 @@ function eventsOf(item: DirItem, ctx: ListContext): EntryEvents {
     },
     onClick: item.open,
     onDoubleClick: item.openTwice,
-    title: item.title,
+    // The whole name first: a long one is cut short with … in the row.
+    title: [item.name, item.title].filter(Boolean).join('\n'),
   };
 }
 

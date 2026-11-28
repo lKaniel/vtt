@@ -226,18 +226,23 @@ function Inspiration({ session, value, kind, update, edit }: Readonly<SheetProps
     if (kind === 'token' && !edit) session.requests.setInspiration(value.id, !on);
     else update((d) => ({ ...d, inspiration: !on || undefined }), true);
   };
+  // A disabled button shows no hover note, so the note sits on a wrapper: a player sees why it won't press.
   return (
-    <Button
-      variant="ghost"
-      className={cn('justify-start gap-2 disabled:opacity-100', on ? 'text-gold-bright' : 'text-muted-foreground')}
-      disabled={!canSet}
-      aria-pressed={on}
-      title={t(on ? 'sheet.inspirationSpend' : 'sheet.inspirationNone')}
-      onClick={set}
-    >
-      <SparklesIcon className="size-4" aria-hidden />
-      {t('sheet.inspiration')}
-    </Button>
+    <span className="flex" title={t(on ? 'sheet.inspirationSpend' : 'sheet.inspirationNone')}>
+      <Button
+        variant="ghost"
+        className={cn(
+          'flex-1 justify-start gap-2 disabled:opacity-50',
+          on ? 'text-gold-bright' : 'text-muted-foreground',
+        )}
+        disabled={!canSet}
+        aria-pressed={on}
+        onClick={set}
+      >
+        <SparklesIcon className="size-4" aria-hidden />
+        {t('sheet.inspiration')}
+      </Button>
+    </span>
   );
 }
 

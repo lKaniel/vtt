@@ -24,15 +24,15 @@ export function EffectForm({ effect, onSave }: Readonly<{ effect: Effect; onSave
           onValueChange={(n) => change({ rounds: n || undefined })}
         />
       </Field>
-      <Field label={t('own.effect.conditions')} wide>
+      <Field label={t('own.effect.conditions')} wide group>
         <ToggleGroup
           type="multiple"
-          className="flex-wrap justify-start"
+          className="grid w-full grid-cols-3 phone:grid-cols-2"
           value={draft.conditions ?? []}
           onValueChange={(v) => change({ conditions: v.length ? (v as Effect['conditions']) : undefined })}
         >
           {ConditionSchema.options.map((c) => (
-            <ToggleGroupItem key={c} value={c}>
+            <ToggleGroupItem key={c} value={c} className="border-b border-l-0 border-gold-dim/40 py-1.5 capitalize">
               {c}
             </ToggleGroupItem>
           ))}
@@ -56,7 +56,7 @@ export function EffectForm({ effect, onSave }: Readonly<{ effect: Effect; onSave
           />
         </Field>
       )}
-      <Field label={t('own.effect.changes')} wide>
+      <Field label={t('own.effect.changes')} wide group>
         <ChangeRows changes={draft.changes ?? []} onChange={(changes) => change({ changes })} />
       </Field>
       <div className="col-span-2">
