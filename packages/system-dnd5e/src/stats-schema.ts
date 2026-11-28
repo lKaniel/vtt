@@ -213,6 +213,8 @@ export const StatsSchema = z.object({
   lineage: id.optional(),
   /** The ability a 2024 species' spells are cast with (Intelligence, Wisdom or Charisma); missing: the best of them. */
   speciesAbility: z.enum(['int', 'wis', 'cha']).optional(),
+  /** The ability a spell is cast with when the player changed it on the sheet, by spell id (over the class's and species'). */
+  spellAbilities: z.record(id, z.enum(ABILITIES)).optional(),
   /** Spells picked for a feature to cast without a slot (Mystic Arcanum), by feature id. */
   spellPicks: z.record(id, z.array(id).max(10)).optional(),
   /** Spells the character knows or has prepared, by id. */

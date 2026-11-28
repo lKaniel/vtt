@@ -1,12 +1,11 @@
 import type { Doc } from '@vtt/core';
-import { slugify } from '@vtt/core';
 import { ABILITIES, abilityName } from '@vtt/system-dnd5e';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../i18n/index.ts';
 import type { Session } from '../session/session.ts';
 import { Button } from './kit/button.tsx';
-import { Input } from './kit/input.tsx';
+import { NewHomebrew } from './HomebrewNew.tsx';
 import { SelectField } from './kit/select.tsx';
 
 // The game's own skills (Psychic Resistance, Wisdom), in the Compendium's
@@ -22,43 +21,26 @@ const nameOf = (doc: Doc) => (typeof doc.name === 'string' ? doc.name : doc.id);
 const abilityOf = (doc: Doc) => (typeof doc.ability === 'string' ? doc.ability : 'wis');
 
 export function HomebrewSkills({ session }: Readonly<{ session: Session }>) {
-  const [name, setName] = useState('');
   const [ability, setAbility] = useState('wis');
   const docs = session.docs.all('homebrew').filter((d) => d.kind === 'skill');
-  const id = slugify(name);
-  const free = !!id && !session.docs.get('homebrew', id);
-  const create = () => {
-    if (!free) return;
-    session.journal.createHomebrew({
-      id,
-      kind: 'skill',
-      name: name.trim(),
-      ability,
-      ownership: { default: 'observer' },
-    });
-    setName('');
-  };
+  const create = (id: string, name: string) =>
+    session.journal.createHomebrew({ id, kind: 'skill', name, ability, ownership: { default: 'observer' } });
   return (
     <section className="flex flex-col gap-2" aria-label={t('compendium.skills')} data-slot="homebrew-skills">
       <h4 className="m-0 font-display text-sm tracking-wider text-gold">{t('compendium.skills')}</h4>
-      <div className="flex gap-1">
-        <Input
-          value={name}
-          placeholder={t('compendium.skillName')}
-          aria-label={t('compendium.skillName')}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && create()}
-        />
+      <NewHomebrew
+        session={session}
+        label={t('compendium.skillName')}
+        button={t('compendium.newSkill')}
+        onCreate={create}
+      >
         <SelectField
           value={ability}
           onValueChange={setAbility}
           options={ABILITY_OPTIONS}
           aria-label={t('compendium.skillAbility')}
         />
-        <Button variant="outline" size="sm" disabled={!free} onClick={create}>
-          {t('compendium.newSkill')}
-        </Button>
-      </div>
+      </NewHomebrew>
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
         {docs.map((doc) => (
           <SkillRow key={doc.id} session={session} doc={doc} />

@@ -111,13 +111,17 @@ export function changeOwn<T extends EditableSheet, K extends OwnKind>(sheet: T, 
 }
 
 /**
- * `sheet` with its own copy of `item` (same id, so it stands in for the
+ * `sheet` with its own copy of an item or spell (same id, so it stands in for the
  * compendium's on this sheet only), to change there; as it was if it has one.
  */
-export function ownCopy<T extends EditableSheet>(sheet: T, item: Item): T {
-  const list = sheet.own?.items ?? [];
-  if (list.some((x) => x.id === item.id)) return sheet;
-  return withList(sheet, 'item', [...list, structuredClone(item)]);
+export function ownCopy<T extends EditableSheet, K extends 'item' | 'spell' = 'item'>(
+  sheet: T,
+  entry: OwnOf<K>,
+  kind: K = 'item' as K,
+): T {
+  const list = (sheet.own?.[`${kind}s`] ?? []) as OwnOf<K>[];
+  if (list.some((x) => x.id === entry.id)) return sheet;
+  return withList(sheet, kind, [...list, structuredClone(entry)]);
 }
 
 /** `sheet` without its own `id`; an item also leaves the bag. */

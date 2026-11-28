@@ -1,5 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Input } from '../kit/input.tsx';
+import type { Spell } from '@vtt/system-dnd5e';
+import { Checkbox } from '../kit/checkbox.tsx';
 import { Label } from '../kit/label.tsx';
 import { t } from '../../i18n/index.ts';
 
@@ -63,6 +65,22 @@ export function NameField({ name, onChange }: Readonly<{ name: string; onChange:
   return (
     <Field label={t('own.name')} wide>
       <Input value={name} onChange={(e) => onChange(e.target.value)} />
+    </Field>
+  );
+}
+
+export type SpellChange = (patch: Partial<Spell>) => void;
+export type SpellReplace = (next: Spell) => void;
+
+/** One field with a tick box beside its label. */
+export function Tick({
+  label,
+  on,
+  onChange,
+}: Readonly<{ label: string; on: boolean; onChange: (on: boolean) => void }>) {
+  return (
+    <Field label={label}>
+      <Checkbox checked={on} onCheckedChange={(v) => onChange(v === true)} />
     </Field>
   );
 }

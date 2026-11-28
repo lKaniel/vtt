@@ -1,12 +1,15 @@
-import { choicesDue, homebrewIssues } from '@vtt/system-dnd5e';
+import { choicesDue, homebrewIssues, SpellSchema } from '@vtt/system-dnd5e';
 import { describe, expect, it } from 'vitest';
 import {
   blankClass,
+  blankSpell,
   classOfDoc,
   classPatch,
   freshId,
   levelTableText,
   parseLevelTable,
+  spellOfDoc,
+  spellPatch,
   withoutAt,
   withAt,
 } from './homebrew-edit.ts';
@@ -83,5 +86,27 @@ describe('editing a homebrew class', () => {
     expect(freshId('Far Weaving', [{ id: 'far-weaving' }])).toBe('far-weaving-2');
     expect(freshId('Echo', [])).toBe('echo');
     expect(freshId('!!', [])).toBe('item');
+  });
+});
+
+describe('homebrew spells', () => {
+  it('starts a spell the schema takes, and patches it with removed fields as null', () => {
+    const blank = blankSpell('sun-glare', 'Sun Glare');
+    expect(blank).toMatchObject({ id: 'sun-glare', kind: 'spell', name: 'Sun Glare', level: 1 });
+    expect(SpellSchema.safeParse(blank).success).toBe(true);
+    const doc = {
+      ...blank,
+      type: 'homebrew',
+      rev: 3,
+      ownership: { default: 'observer' },
+      area: { shape: 'cone', size: 15 },
+    };
+    const { area: _gone, ...rest } = SpellSchema.parse(doc);
+    const patch = spellPatch(doc, { ...rest, range: 30 });
+    expect(patch).toMatchObject({ range: 30, area: null });
+    expect(patch).not.toHaveProperty('id');
+    expect(patch).not.toHaveProperty('ownership');
+    expect(patch).not.toHaveProperty('rev');
+    expect(spellOfDoc(doc as never).area).toEqual({ shape: 'cone', size: 15, width: 5 });
   });
 });
