@@ -1984,6 +1984,8 @@
   "spellForm.fx.disadvantage": "Его атаки с помехой",
   "spellForm.fx.attackBonus": "Добавляется к его броскам атаки",
   "spellForm.fx.saveBonus": "Добавляется к его спасброскам",
+  "spellForm.fx.attackedBonus": "Добавляется к атакам по нему",
+  "spellForm.fx.grounded": "Не может летать или парить",
   "spellForm.fx.turnDamage": "Урон в начале его ходов",
   "spellForm.fx.hint": "Остаётся на каждом поражённом или провалившем спасбросок. С концентрацией заканчивается вместе с ней.",
   "spellForm.castWith": "Сотворяется через",

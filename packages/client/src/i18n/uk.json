@@ -1984,6 +1984,8 @@
   "spellForm.fx.disadvantage": "Його атаки з перешкодою",
   "spellForm.fx.attackBonus": "Додається до його кидків атаки",
   "spellForm.fx.saveBonus": "Додається до його рятівних кидків",
+  "spellForm.fx.attackedBonus": "Додається до атак по ньому",
+  "spellForm.fx.grounded": "Не може літати чи ширяти",
   "spellForm.fx.turnDamage": "Шкода на початку його ходів",
   "spellForm.fx.hint": "Лишається на кожному ураженому або тому, хто провалив рятівний кидок. З концентрацією закінчується разом із нею.",
   "spellForm.castWith": "Накладається через",

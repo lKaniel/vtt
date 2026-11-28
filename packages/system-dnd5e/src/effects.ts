@@ -2,6 +2,7 @@ import { type Rng, roll, type Roll } from '@vtt/shared';
 import type { Token } from './token-schema.ts';
 import type { Condition, Effect } from './spell-schema.ts';
 import type { Ability, DamageType, Edition } from './stats-schema.ts';
+import { attackedBonus } from './effect-extras.ts';
 
 // How spells, conditions and features change rolls, and how they end:
 // counting down, being shaken off, or with the caster's concentration.
@@ -67,16 +68,17 @@ function targetSide(
   target: Side,
   attacker: Side,
   within5: boolean,
-): Pick<AttackModifiers, 'advantage' | 'disadvantage' | 'used'> {
+): Pick<AttackModifiers, 'advantage' | 'disadvantage' | 'bonus' | 'used'> {
   const { sheet, token } = target;
   const prone = sheet.conditions.includes('prone');
   const effects = sheet.effects.filter(
-    (e) => anyOf(e.advantageAgainst, e.disadvantageAgainst) && countsAgainst(e, attacker),
+    (e) => anyOf(e.advantageAgainst, e.disadvantageAgainst, e.attackedBonus) && countsAgainst(e, attacker),
   );
   return {
     advantage: hasAny(sheet, HELPLESS) || (prone && within5) || effects.some((e) => e.advantageAgainst),
     disadvantage:
       sheet.conditions.includes('invisible') || (prone && !within5) || effects.some((e) => e.disadvantageAgainst),
+    bonus: attackedBonus(effects),
     used: effects.filter((e) => e.once).map((e) => ({ token: token.id, effect: e.id })),
   };
 }
@@ -95,7 +97,7 @@ export function attackModifiers(attacker: Side, target: Side, { within5 }: { wit
     advantage: a.advantage || t.advantage,
     disadvantage: a.disadvantage || t.disadvantage,
     autoCrit: within5 && hasAny(target.sheet, CRIT_CLOSE),
-    bonus: a.bonus,
+    bonus: [...a.bonus, ...t.bonus],
     used: [...a.used, ...t.used],
   };
 }
