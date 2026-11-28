@@ -217,3 +217,20 @@ test("a player takes back a level from their character's sheet", async ({ page }
   await expect.poll(maxHp).toBe(before - 4);
   await expect(chatLog(page)).toContainText('Bram goes back to level 2');
 });
+
+test('a number on the sheet can be cleared and typed afresh', async ({ page }) => {
+  await atTable(page, GM);
+  const sheet = await openBram(page);
+  await sheet.getByRole('switch', { name: 'Edit mode (E)' }).click();
+  const speed = sheet.getByRole('spinbutton', { name: 'Speed' });
+  await speed.click();
+  await speed.press('End');
+  await speed.press('Backspace');
+  await speed.press('Backspace');
+  await expect(speed).toHaveValue('');
+  await speed.pressSequentially('25');
+  await speed.press('Tab');
+  await expect(speed).toHaveValue('25');
+  await sheet.getByRole('switch', { name: 'Edit mode (E)' }).click();
+  await expect(sheet.getByTitle('Speed')).toHaveText(/25 ft/);
+});

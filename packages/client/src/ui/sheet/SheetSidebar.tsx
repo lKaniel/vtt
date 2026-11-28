@@ -261,6 +261,7 @@ function Speed({ value, update, sheet, edit }: Readonly<SheetProps>) {
       {edit ? (
         <NumberInput
           className="h-6 px-0 text-center text-sm"
+          label={t('sheet.speed')}
           value={value.speed}
           min={0}
           onChange={(v) => update((d) => ({ ...d, speed: v ?? 30 }))}
@@ -278,6 +279,7 @@ function Proficiency({ value, update, sheet, edit }: Readonly<SheetProps>) {
       {edit ? (
         <NumberInput
           className="h-6 px-0 text-center text-sm"
+          label={t('sheet.proficiency')}
           value={value.stats?.proficiency}
           placeholder={sheet.proficiency}
           onChange={(v) => update((d) => setStat(d, 'proficiency', v))}
