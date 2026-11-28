@@ -5,7 +5,7 @@ import { readJsonPref, writePref } from '../prefs.ts';
 // It is the CSS variable --panel-w on the page, which the panel and the room
 // left for it (the action bar, the map tools) both read.
 
-export const PANEL_WIDTH = { least: 280, start: 320, most: 720 } as const;
+const PANEL_WIDTH = { least: 280, start: 320, most: 720 } as const;
 
 /** `width` kept between the least and the most, and never over half the screen. */
 export function fitPanelWidth(width: number, screen: number): number {
