@@ -1,6 +1,7 @@
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type * as React from 'react';
 import { cn } from '@/lib/utils';
+import { useNumberDraft } from './use-number-draft.ts';
 
 interface NumberFieldProps extends Omit<React.ComponentProps<'input'>, 'value' | 'onChange' | 'min' | 'max' | 'step'> {
   value: number;
@@ -27,6 +28,8 @@ function NumberField({
 }: Readonly<NumberFieldProps>) {
   const set = (n: number) => onValueChange(clamp(n, min, max));
   const shown = pad ? String(value).padStart(pad, '0') : String(value);
+  // Emptied and left, the field shows its value again.
+  const draft = useNumberDraft(shown, set);
   return (
     <div
       data-slot="number-field"
@@ -42,12 +45,12 @@ function NumberField({
         data-slot="number-field-input"
         inputMode="numeric"
         className="w-full min-w-0 bg-transparent text-center font-body text-sm lining-nums tabular-nums outline-none"
-        value={shown}
-        onChange={(e) => {
-          const n = Number(e.target.value);
-          if (e.target.value.trim() !== '' && Number.isFinite(n)) set(n);
-        }}
         {...props}
+        {...draft}
+        onBlur={(e) => {
+          draft.onBlur();
+          props.onBlur?.(e);
+        }}
       />
       <Step label="More" disabled={max !== undefined && value >= max} onClick={() => set(value + step)}>
         <PlusIcon />

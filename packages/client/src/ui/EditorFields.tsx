@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { numberOrUndefined } from '../play/token-edit.ts';
+import { useNumberDraft } from './kit/use-number-draft.ts';
 import { Input } from './kit/input.tsx';
 import { Checkbox } from './kit/checkbox.tsx';
 
@@ -36,7 +36,10 @@ export function TextInput({
   );
 }
 
-/** A number field; empty means "use the default", shown as the placeholder. */
+/**
+ * A number field; empty means "use the default", shown as the placeholder.
+ * It may stand empty while typed: an emptied field is sent only when it is left.
+ */
 export function NumberInput({
   value,
   onChange,
@@ -44,6 +47,7 @@ export function NumberInput({
   min,
   max,
   className,
+  label,
 }: Readonly<{
   value: number | undefined;
   onChange: (v: number | undefined) => void;
@@ -51,16 +55,18 @@ export function NumberInput({
   min?: number;
   max?: number;
   className?: string;
+  label?: string;
 }>) {
+  const draft = useNumberDraft(value === undefined ? '' : String(value), onChange, () => onChange(undefined));
   return (
     <Input
       type="number"
       className={className}
-      value={value ?? ''}
       min={min}
       max={max}
+      aria-label={label}
       placeholder={placeholder === undefined ? '' : String(placeholder)}
-      onChange={(e) => onChange(numberOrUndefined(e.target.value))}
+      {...draft}
     />
   );
 }

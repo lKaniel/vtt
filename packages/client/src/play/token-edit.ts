@@ -109,10 +109,3 @@ export function parseList(text: string): DamageType[] {
 }
 
 export const listText = (list: readonly string[] | undefined) => (list ?? []).join(', ');
-
-/** A number typed into a field, or undefined for an empty one. */
-export function numberOrUndefined(text: string): number | undefined {
-  if (text.trim() === '') return undefined;
-  const n = Number(text);
-  return Number.isFinite(n) ? n : undefined;
-}

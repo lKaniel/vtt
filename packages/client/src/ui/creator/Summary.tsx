@@ -44,7 +44,8 @@ export function IdentityStep({ c, set }: Readonly<StepProps>) {
         <Input
           value={c.img ?? ''}
           placeholder={t('identity.portraitHint')}
-          onChange={(e) => set({ ...c, img: e.target.value.trim() || undefined })}
+          onChange={(e) => set({ ...c, img: e.target.value || undefined })}
+          onBlur={(e) => set({ ...c, img: e.target.value.trim() || undefined })}
         />
       </label>
     </div>

@@ -27,6 +27,7 @@ import { Button } from '../kit/button.tsx';
 import { Input } from '../kit/input.tsx';
 import { Toggle } from '../kit/toggle.tsx';
 import { SelectField } from '../kit/select.tsx';
+import { useNumberDraft } from '../kit/use-number-draft.ts';
 
 type Method = Character['method'];
 const methods = (): { id: Method; label: string }[] => [
@@ -161,13 +162,19 @@ function ScoreInput({ c, a, set }: Readonly<StepProps & { a: Ability }>) {
       />
     );
   }
+  return <TypedScore c={c} a={a} set={set} />;
+}
+
+/** A score typed by hand (rolled or free): it may stand empty while a new one is typed. */
+function TypedScore({ c, a, set }: Readonly<StepProps & { a: Ability }>) {
+  const draft = useNumberDraft(String(c.base[a]), (n) => set({ ...c, base: { ...c.base, [a]: n || 1 } }));
   return (
     <Input
       type="number"
       min={c.method === 'roll' ? 3 : 1}
       max={c.method === 'roll' ? 18 : 30}
-      value={value}
-      onChange={(e) => set({ ...c, base: { ...c.base, [a]: Number(e.target.value) || 1 } })}
+      aria-label={`${a} score`}
+      {...draft}
     />
   );
 }
