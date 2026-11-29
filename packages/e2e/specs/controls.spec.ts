@@ -7,20 +7,13 @@ import { expect, test } from '../support/fixtures.ts';
 import { screenOf } from '../support/map.ts';
 import { GM, atTable } from '../support/table.ts';
 
-const FIELDS = 'input:not([type=hidden]), textarea, [role=combobox], [role=slider], [role=switch], [role=checkbox]';
+const FIELDS = 'textbox|searchbox|spinbutton|combobox|slider|switch|checkbox';
 
-/** Each visible field in `scope` that has no accessible name, as its HTML. */
+/** Each field in `scope`'s accessibility tree with no name: one read of the tree, so it stays quick with hundreds of fields. */
 async function unnamed(scope: Locator): Promise<string[]> {
-  const missing: string[] = [];
-  for (const field of await scope.locator(FIELDS).all()) {
-    if (!(await field.isVisible())) continue;
-    try {
-      await expect(field).toHaveAccessibleName(/\S/, { timeout: 500 });
-    } catch {
-      missing.push((await field.evaluate((el) => el.outerHTML)).slice(0, 120));
-    }
-  }
-  return missing;
+  const tree = await scope.ariaSnapshot();
+  const bare = new RegExp(`^\\s*- (?:${FIELDS})(?:$|:|\\s+\\[)`);
+  return tree.split('\n').filter((line) => bare.test(line));
 }
 
 async function openBramsSheet(page: Page): Promise<Locator> {
