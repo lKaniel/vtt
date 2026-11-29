@@ -53,6 +53,12 @@ export function cycleSkill<D extends Draft>(draft: D, skill: string): D {
   return setStat(dropped, 'expertise', orNone(expertise.filter((s) => s !== skill)));
 }
 
+/** A saving throw on the sheet, from the level it shows now: none, then proficient, then expertise, then none again. */
+export function cycleSave<D extends Draft>(draft: D, ability: Ability, shown: 0 | 1 | 2): D {
+  const next = ((shown + 1) % 3) as 0 | 1 | 2;
+  return setStat(draft, 'saves', { ...draft.stats?.saves, [ability]: next });
+}
+
 /** A free campaign skill's typed bonus (`stats.skillValues`); 0 removes it. */
 export function setSkillValue<D extends Draft>(draft: D, skill: string, value: number): D {
   const { [skill]: _old, ...rest } = draft.stats?.skillValues ?? {};

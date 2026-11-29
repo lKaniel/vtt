@@ -221,6 +221,11 @@ export const StatsSchema = z.object({
   spells: z.array(id).optional(),
   /** Class features granted on top of the class's own, as "<class>/<feature>" (e.g. "barbarian/rage"). */
   features: z.array(z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use "<class>/<feature>"')).optional(),
+  /**
+   * Saving throw proficiency set on the sheet, by ability: 0 none, 1 proficient, 2 expertise (twice the bonus).
+   * Over what the class, stat block and features give; abilities not named keep that.
+   */
+  saves: z.partialRecord(z.enum(ABILITIES), z.union([z.literal(0), z.literal(1), z.literal(2)])).optional(),
   /** Skills the character is proficient in, e.g. "stealth". */
   skills: z.array(id).optional(),
   /** Skills with expertise: their proficiency bonus counts twice. */

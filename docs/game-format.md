@@ -1019,18 +1019,19 @@ better of STR and DEX, ranged weapons DEX), proficiency from `level`:
 }
 ```
 
-| `stats` field                                  | Meaning                                                                                                                                              |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `level`                                        | Character level, sets proficiency.                                                                                                                   |
-| `class`                                        | Shown on the character sheet.                                                                                                                        |
-| `classes`                                      | A multiclassed character: `[{ "class": "fighter", "level": 3, "subclass"? }, ...]`, first class first, instead of `class` and `level`.               |
-| `xp`                                           | Experience points. The GM's Encounter panel awards them; the sheet's title shows the XP to the next level, or the level reached.                     |
-| `abilities`                                    | `str dex con int wis cha` scores; missing ones are 10 (or the monster's).                                                                            |
-| `maxHp`                                        | Hit point maximum.                                                                                                                                   |
-| `ac`, `proficiency`                            | Override the computed values.                                                                                                                        |
-| `attacks`                                      | Extra attacks: `{ "name", "kind": "melee"\|"ranged", "toHit", "reach" or "range": [normal, long], "damage": [{ "dice": "1d6+2", "type": "fire" }] }` |
-| `resistances`, `immunities`, `vulnerabilities` | Damage types, e.g. `["fire"]`.                                                                                                                       |
-| `proficiencies`                                | Armor, weapons, tools and languages by id, e.g. `["light-armor", "martial-weapons", "longsword", "thieves-tools", "elvish"]` (see Proficiencies).    |
+| `stats` field                                  | Meaning                                                                                                                                                                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `level`                                        | Character level, sets proficiency.                                                                                                                                                                         |
+| `class`                                        | Shown on the character sheet.                                                                                                                                                                              |
+| `classes`                                      | A multiclassed character: `[{ "class": "fighter", "level": 3, "subclass"? }, ...]`, first class first, instead of `class` and `level`.                                                                     |
+| `xp`                                           | Experience points. The GM's Encounter panel awards them; the sheet's title shows the XP to the next level, or the level reached.                                                                           |
+| `abilities`                                    | `str dex con int wis cha` scores; missing ones are 10 (or the monster's).                                                                                                                                  |
+| `maxHp`                                        | Hit point maximum.                                                                                                                                                                                         |
+| `ac`, `proficiency`                            | Override the computed values.                                                                                                                                                                              |
+| `saves`                                        | Saving throw proficiency by ability over the class's or stat block's: `0` none, `1` proficient, `2` expertise (twice the bonus), e.g. `{ "wis": 1, "str": 0 }`. The sheet's save dots set it in edit mode. |
+| `attacks`                                      | Extra attacks: `{ "name", "kind": "melee"\|"ranged", "toHit", "reach" or "range": [normal, long], "damage": [{ "dice": "1d6+2", "type": "fire" }] }`                                                       |
+| `resistances`, `immunities`, `vulnerabilities` | Damage types, e.g. `["fire"]`.                                                                                                                                                                             |
+| `proficiencies`                                | Armor, weapons, tools and languages by id, e.g. `["light-armor", "martial-weapons", "longsword", "thieves-tools", "elvish"]` (see Proficiencies).                                                          |
 
 **Coins, containers and attunement.** `currency` holds the coins carried,
 `{ "pp": 1, "gp": 40, "ep": 0, "sp": 12, "cp": 30 }` (fifty coins weigh a

@@ -71,6 +71,26 @@ test('the GM makes a skill proficient in edit mode', async ({ page }) => {
   await expect(sheet.getByRole('button', { name: /^Athletics/ })).toContainText('+5');
 });
 
+test('the GM steps a saving throw through proficient and expertise in edit mode', async ({ page }) => {
+  await atTable(page, GM);
+  const sheet = await openBram(page);
+  const wisdom = sheet.getByRole('button', { name: 'Wisdom saving throw' });
+  // Wisdom 12: +1, a fighter isn't proficient.
+  await expect(wisdom).toContainText('+1');
+  await sheet.getByRole('switch', { name: 'Edit mode (E)' }).click();
+  const dot = sheet.getByRole('button', { name: 'Proficient in Wisdom saves' });
+  await dot.click();
+  await expect(wisdom).toContainText('+3');
+  await dot.click();
+  await expect(wisdom).toContainText('+5');
+  await dot.click();
+  await expect(wisdom).toContainText('+1');
+  // A class save can be taken away too: Strength 16 without proficiency.
+  await sheet.getByRole('button', { name: 'Proficient in Strength saves' }).click();
+  await sheet.getByRole('button', { name: 'Proficient in Strength saves' }).click();
+  await expect(sheet.getByRole('button', { name: 'Strength saving throw' })).toContainText('+3');
+});
+
 test('the GM uploads a picture for a token from the Token tab', async ({ page, server }) => {
   await atTable(page, GM);
   const sheet = await openBram(page);
