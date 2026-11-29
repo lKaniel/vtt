@@ -3,6 +3,7 @@ import {
   ConditionSchema,
   DamageTypeSchema,
   damageText,
+  formulaProblem,
   type Item,
   type OnHit,
   typedDamage,
@@ -11,11 +12,11 @@ import {
 import { useState } from 'react';
 import { t } from '../../i18n/index.ts';
 import { Checkbox } from '../kit/checkbox.tsx';
-import { Input } from '../kit/input.tsx';
 import { NumberField } from '../kit/number-field.tsx';
 import { SelectField } from '../kit/select.tsx';
 import { Toggle } from '../kit/toggle.tsx';
 import { choices, Field } from './fields.tsx';
+import { FormulaField } from './FormulaInput.tsx';
 
 // A weapon in the item editor: its dice and type, or formulas as free as
 // "1d10 psychic + 1d6 fire + 2*dex + prof" for damage and "dex + prof + 1"
@@ -63,13 +64,13 @@ export function WeaponFields({ weapon, change }: Readonly<{ weapon: Weapon; chan
 function DamageFields({ weapon, change }: Readonly<{ weapon: Weapon; change: Change }>) {
   return (
     <>
-      <Field label={t('item.form.damageDice')}>
-        <Input
-          value={weapon.damage.dice}
-          placeholder="e.g. 1d10"
-          onChange={(e) => change({ damage: { ...weapon.damage, dice: e.target.value } })}
-        />
-      </Field>
+      <FormulaField
+        label={t('item.form.damageDice')}
+        kind="dice"
+        value={weapon.damage.dice}
+        placeholder="e.g. 1d10"
+        onValueChange={(dice) => change({ damage: { ...weapon.damage, dice } })}
+      />
       <Field label={t('item.form.damageType')}>
         <SelectField
           value={weapon.damage.type}
@@ -89,20 +90,21 @@ function FormulaFields({ weapon, change }: Readonly<{ weapon: Weapon; change: Ch
   };
   return (
     <>
-      <Field label={t('item.form.damageFormula')} wide>
-        <Input
-          value={weapon.formula?.damage ?? ''}
-          placeholder={t('item.form.damageFormulaHint')}
-          onChange={(e) => set('damage', e.target.value)}
-        />
-      </Field>
-      <Field label={t('item.form.hitFormula')}>
-        <Input
-          value={weapon.formula?.hit ?? ''}
-          placeholder={t('item.form.hitFormulaHint')}
-          onChange={(e) => set('hit', e.target.value)}
-        />
-      </Field>
+      <FormulaField
+        label={t('item.form.damageFormula')}
+        wide
+        kind="damage"
+        value={weapon.formula?.damage ?? ''}
+        placeholder={t('item.form.damageFormulaHint')}
+        onValueChange={(text) => set('damage', text)}
+      />
+      <FormulaField
+        label={t('item.form.hitFormula')}
+        kind="hit"
+        value={weapon.formula?.hit ?? ''}
+        placeholder={t('item.form.hitFormulaHint')}
+        onValueChange={(text) => set('hit', text)}
+      />
       <p className="col-span-2 text-xs text-muted-foreground">{t('item.form.formulaNote')}</p>
     </>
   );
@@ -180,25 +182,22 @@ function OnHitFields({ onHit, set }: Readonly<{ onHit?: OnHit; set: (onHit: OnHi
   );
 }
 
-/** The extra damage, typed as text; kept here until it reads ("2d6 poison"). */
+/** The extra damage, typed as text; kept here until it reads ("2d6 poison"), the field saying why not. */
 function OnHitDamage({ damage, set }: Readonly<{ damage?: OnHit['damage']; set: (d: OnHit['damage']) => void }>) {
   const [text, setText] = useState(damage ? damageText(damage) : '');
-  const [problem, setProblem] = useState<string>();
   const type = (value: string) => {
     setText(value);
-    try {
-      const read = value.trim() ? typedDamage(value) : undefined;
-      setProblem(undefined);
-      set(read);
-    } catch (e) {
-      setProblem((e as Error).message);
-    }
+    if (formulaProblem(value, 'typed')) return;
+    set(value.trim() ? typedDamage(value) : undefined);
   };
   return (
-    <Field label={t('item.form.onHitDamage')}>
-      <Input value={text} placeholder={t('item.form.onHitDamageHint')} onChange={(e) => type(e.target.value)} />
-      {problem && <span className="text-xs text-[#e2766e]">{problem}</span>}
-    </Field>
+    <FormulaField
+      label={t('item.form.onHitDamage')}
+      kind="typed"
+      value={text}
+      placeholder={t('item.form.onHitDamageHint')}
+      onValueChange={type}
+    />
   );
 }
 

@@ -1,11 +1,12 @@
 import { ConditionSchema, DamageTypeSchema, type EffectTemplate, type Spell } from '@vtt/system-dnd5e';
 import { setEffect } from '../../content/spell-edit.ts';
-import { Input } from '../kit/input.tsx';
 import { NumberField } from '../kit/number-field.tsx';
 import { SelectField } from '../kit/select.tsx';
 import { ToggleGroup, ToggleGroupItem } from '../kit/toggle-group.tsx';
 import { ChangeRows } from './ChangeRows.tsx';
 import { choices, Field, type SpellReplace, Tick } from './fields.tsx';
+import { Input } from '../kit/input.tsx';
+import { FormulaField } from './FormulaInput.tsx';
 import { type MessageKey, t } from '../../i18n/index.ts';
 
 // The homemade spell editor's Effect tab: what the spell leaves on each
@@ -81,19 +82,27 @@ export function SpellEffectFields({ spell, replace }: Readonly<{ spell: Spell; r
 function Bonuses({ fx, set }: Readonly<{ fx: Fx; set: (p: Partial<Fx>) => void }>) {
   return (
     <>
-      <Field label={t('spellForm.fx.attackBonus')}>
-        <Input value={fx.attackBonus ?? ''} placeholder="1d4" onChange={(e) => set({ attackBonus: e.target.value })} />
-      </Field>
-      <Field label={t('spellForm.fx.saveBonus')}>
-        <Input value={fx.saveBonus ?? ''} placeholder="-1d4" onChange={(e) => set({ saveBonus: e.target.value })} />
-      </Field>
-      <Field label={t('spellForm.fx.attackedBonus')}>
-        <Input
-          value={fx.attackedBonus ?? ''}
-          placeholder="-1d4"
-          onChange={(e) => set({ attackedBonus: e.target.value })}
-        />
-      </Field>
+      <FormulaField
+        label={t('spellForm.fx.attackBonus')}
+        kind="dice"
+        value={fx.attackBonus ?? ''}
+        placeholder="1d4"
+        onValueChange={(attackBonus) => set({ attackBonus })}
+      />
+      <FormulaField
+        label={t('spellForm.fx.saveBonus')}
+        kind="dice"
+        value={fx.saveBonus ?? ''}
+        placeholder="-1d4"
+        onValueChange={(saveBonus) => set({ saveBonus })}
+      />
+      <FormulaField
+        label={t('spellForm.fx.attackedBonus')}
+        kind="dice"
+        value={fx.attackedBonus ?? ''}
+        placeholder="-1d4"
+        onValueChange={(attackedBonus) => set({ attackedBonus })}
+      />
     </>
   );
 }
@@ -104,9 +113,13 @@ function TurnDamage({ fx, set }: Readonly<{ fx: Fx; set: (p: Partial<Fx>) => voi
   const put = (dice: string, type = row?.type ?? 'fire') => set({ turnDamage: dice ? [{ dice, type }] : [] });
   return (
     <>
-      <Field label={t('spellForm.fx.turnDamage')}>
-        <Input value={row?.dice ?? ''} placeholder="1d6" onChange={(e) => put(e.target.value)} />
-      </Field>
+      <FormulaField
+        label={t('spellForm.fx.turnDamage')}
+        kind="dice"
+        value={row?.dice ?? ''}
+        placeholder="1d6"
+        onValueChange={(dice) => put(dice)}
+      />
       <Field label={t('spellForm.damageType')}>
         <SelectField
           value={row?.type ?? 'fire'}

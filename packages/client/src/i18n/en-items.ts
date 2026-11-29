@@ -1,6 +1,9 @@
 // Words for items: what a magic item does, shown in its tooltip and the Compendium.
 
+import { EN_FORMULA } from './en-formula.ts';
+
 export const EN_ITEMS = {
+  ...EN_FORMULA,
   'item.form.damageDice': 'Damage dice',
   'item.form.magicBonus': 'Magic bonus (+ to hit and damage)',
   'item.form.range': 'Range (ft)',

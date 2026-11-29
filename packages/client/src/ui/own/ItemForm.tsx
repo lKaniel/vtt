@@ -2,12 +2,12 @@ import { diceFormula } from '@vtt/shared';
 import { type Item, ItemSchema, RaritySchema } from '@vtt/system-dnd5e';
 import { t } from '../../i18n/index.ts';
 import { Checkbox } from '../kit/checkbox.tsx';
-import { Input } from '../kit/input.tsx';
 import { NumberField } from '../kit/number-field.tsx';
 import { SelectField } from '../kit/select.tsx';
 import { Textarea } from '../kit/textarea.tsx';
 import { ChangeRows } from './ChangeRows.tsx';
 import { type Checks, choices, Field, Problem, useChecked, NameField } from './fields.tsx';
+import { FormulaField } from './FormulaInput.tsx';
 import { WeaponFields } from './WeaponForm.tsx';
 import { MediaInput } from '../MediaPicker.tsx';
 import type { Session } from '../../session/session.ts';
@@ -113,13 +113,13 @@ function GearFields({ gear, change }: Readonly<{ gear: Gear; change: (p: Partial
   const use = gear.use ?? { potion: false };
   return (
     <>
-      <Field label={t('itemForm.healsWhenUsedDice')}>
-        <Input
-          value={use.heal ?? ''}
-          placeholder="e.g. 2d4+2"
-          onChange={(e) => change({ use: e.target.value ? { ...use, heal: e.target.value } : undefined })}
-        />
-      </Field>
+      <FormulaField
+        label={t('itemForm.healsWhenUsedDice')}
+        kind="dice"
+        value={use.heal ?? ''}
+        placeholder="e.g. 2d4+2"
+        onValueChange={(heal) => change({ use: heal ? { ...use, heal } : undefined })}
+      />
       <Field label={t('itemForm.aPotion')}>
         <Checkbox
           checked={use.potion}

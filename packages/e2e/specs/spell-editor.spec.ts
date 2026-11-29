@@ -65,7 +65,7 @@ test('the GM makes a campaign spell with a sphere and a Dexterity save for half'
   await editor.getByRole('combobox', { name: 'Lands with' }).click();
   await page.getByRole('option', { name: 'DEX saving throw' }).click();
   await editor.getByRole('button', { name: 'Add damage' }).click();
-  await editor.getByRole('textbox', { name: 'Damage dice' }).fill('3d6');
+  await editor.getByRole('combobox', { name: 'Damage dice' }).fill('3d6');
   await editor.getByRole('button', { name: 'Save spell' }).click();
   await expect
     .poll(() =>

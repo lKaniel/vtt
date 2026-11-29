@@ -2,11 +2,11 @@ import { PlusIcon } from 'lucide-react';
 import { AbilitySchema, AreaSchema, type Damage, DamageTypeSchema, type Spell } from '@vtt/system-dnd5e';
 import { landingOf, setArea, setLanding, setUpcast, setZone } from '../../content/spell-edit.ts';
 import { Button } from '../kit/button.tsx';
-import { Input } from '../kit/input.tsx';
 import { NumberField } from '../kit/number-field.tsx';
 import { SelectField } from '../kit/select.tsx';
 import { RemoveButton } from '../RemoveButton.tsx';
 import { choices, Field, type SpellChange, type SpellReplace, Tick } from './fields.tsx';
+import { FormulaField, FormulaInput } from './FormulaInput.tsx';
 import { type MessageKey, t } from '../../i18n/index.ts';
 
 // The homemade spell editor's Reach and Roll tabs: whom it reaches, then
@@ -94,21 +94,21 @@ export function SpellRollFields({ spell, replace, change }: Parts) {
     <>
       <Landing spell={spell} replace={replace} change={change} />
       <DamageRows spell={spell} replace={replace} />
-      <Field label={t('spellForm.heal')}>
-        <Input
-          value={spell.heal ?? ''}
-          placeholder={t('spellForm.healHint')}
-          onChange={(e) => change({ heal: e.target.value || undefined })}
-        />
-      </Field>
+      <FormulaField
+        label={t('spellForm.heal')}
+        kind="dice"
+        value={spell.heal ?? ''}
+        placeholder={t('spellForm.healHint')}
+        onValueChange={(text) => change({ heal: text || undefined })}
+      />
       <Tick label={t('spellForm.healMod')} on={spell.healMod} onChange={(healMod) => change({ healMod })} />
-      <Field label={t('spellForm.tempHp')}>
-        <Input
-          value={spell.tempHp ?? ''}
-          placeholder={t('spellForm.healHint')}
-          onChange={(e) => change({ tempHp: e.target.value || undefined })}
-        />
-      </Field>
+      <FormulaField
+        label={t('spellForm.tempHp')}
+        kind="dice"
+        value={spell.tempHp ?? ''}
+        placeholder={t('spellForm.healHint')}
+        onValueChange={(text) => change({ tempHp: text || undefined })}
+      />
       <Field label={t('spellForm.beams')}>
         <NumberField
           aria-label={t('spellForm.beams')}
@@ -165,13 +165,14 @@ function DamageRows({ spell, replace }: Readonly<{ spell: Spell; replace: SpellR
   return (
     <Field label={t('spellForm.damage')} wide group>
       {rows.map((row, i) => (
-        <div key={i} className="flex gap-2">
-          <Input
+        <div key={i} className="flex items-start gap-2">
+          <FormulaInput
             aria-label={t('spellForm.damageDice')}
-            className="w-28"
+            className="w-36"
+            kind="dice"
             value={row.dice}
             placeholder={t('spellForm.damageHint')}
-            onChange={(e) => set(i, { ...row, dice: e.target.value })}
+            onValueChange={(dice) => set(i, { ...row, dice })}
           />
           <SelectField
             aria-label={t('spellForm.damageType')}
@@ -213,13 +214,13 @@ function Growth({ spell, replace, change }: Parts) {
     );
   const up = spell.upcast ?? {};
   const text = (key: 'damage' | 'heal', label: MessageKey) => (
-    <Field label={t(label)}>
-      <Input
-        value={up[key] ?? ''}
-        placeholder={t('spellForm.damageHint')}
-        onChange={(e) => replace(setUpcast(spell, { [key]: e.target.value }))}
-      />
-    </Field>
+    <FormulaField
+      label={t(label)}
+      kind="dice"
+      value={up[key] ?? ''}
+      placeholder={t('spellForm.damageHint')}
+      onValueChange={(text) => replace(setUpcast(spell, { [key]: text }))}
+    />
   );
   const count = (key: 'targets' | 'beams', label: MessageKey) => (
     <Field label={t(label)}>
