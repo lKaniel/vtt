@@ -163,7 +163,7 @@ export function MapTools({ session }: Readonly<{ session: Session }>) {
     // On a phone the rail stands under the party, clear of the action bar and the tabs along the bottom.
     <div className="map-tools phone:top-[calc(var(--left-top,50px)+72px)] phone:bottom-auto phone:items-start">
       <div
-        className="map-tools-rail frame max-h-[calc(100dvh-var(--left-bottom,300px)-16px)] overflow-y-auto [scrollbar-width:thin] phone:max-h-[calc(100dvh-var(--left-top,50px)-72px-var(--phone-nav)-240px)]"
+        className="map-tools-rail frame max-h-[calc(100dvh-var(--left-bottom,300px)-16px)] overflow-y-auto scrollbar-slim phone:max-h-[calc(100dvh-var(--left-top,50px)-72px-var(--phone-nav)-240px)]"
         role="toolbar"
         aria-label={t('mapTools.editorMode')}
         aria-orientation="vertical"

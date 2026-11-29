@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8c6"/><stop offset=".45" stop-color="#d6b880"/><stop offset="1" stop-color="#94733f"/></linearGradient>
+<linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a453d"/><stop offset="1" stop-color="#1f1c18"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2675c"/><stop offset="1" stop-color="#8e2620"/></linearGradient><g id="s"><g transform="rotate(-45 16 16)"><rect x="8" y="14.6" width="16" height="2.8"/><path d="M3 16 L10 9.5 L10 22.5 Z"/><path d="M29 16 L22 9.5 L22 22.5 Z"/></g></g></defs>
+<use xlink:href="#s" href="#s" transform="translate(1 1.3)" fill="#000" fill-opacity=".35" stroke="#000" stroke-opacity=".35" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="#100c08" stroke="#100c08" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="url(#b)"/>
+</svg>

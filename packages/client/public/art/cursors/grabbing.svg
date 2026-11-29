@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8c6"/><stop offset=".45" stop-color="#d6b880"/><stop offset="1" stop-color="#94733f"/></linearGradient>
+<linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a453d"/><stop offset="1" stop-color="#1f1c18"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2675c"/><stop offset="1" stop-color="#8e2620"/></linearGradient><g id="s"><rect x="8.2" y="9.5" width="4.4" height="8" rx="2.2"/><rect x="12.3" y="8.6" width="4.4" height="8" rx="2.2"/><rect x="16.4" y="8.9" width="4.4" height="8" rx="2.2"/><rect x="20.3" y="10.4" width="3.8" height="7" rx="1.9"/><rect x="7.4" y="12" width="17" height="14.5" rx="5"/></g></defs>
+<use xlink:href="#s" href="#s" transform="translate(1 1.3)" fill="#000" fill-opacity=".35" stroke="#000" stroke-opacity=".35" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="#100c08" stroke="#100c08" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="url(#b)"/>
+<path d="M12.5 10.8 V14.8 M16.6 10.4 V14.6 M20.6 11.6 V15" fill="none" stroke="#4a3820" stroke-width=".9" stroke-linecap="round"/><path d="M8.4 17.6 H17.5 Q19 17.6 19 19 Q19 20.4 17.5 20.4 H9.5" fill="none" stroke="#4a3820" stroke-width="1" stroke-linecap="round"/><rect x="9.4" y="26" width="13.4" height="4.6" rx="1.2" fill="url(#i)" stroke="#d6b880" stroke-width=".8"/></svg>

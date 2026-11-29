@@ -105,7 +105,7 @@ export class TokenLayer {
     view.label.position.set(0, r * 1.15);
     this.refreshLook(view);
     view.root.alpha = this.alphaOf(token, faint);
-    view.root.cursor = this.isTarget(token) ? 'crosshair' : 'pointer';
+    view.root.cursor = this.cursorOver(token);
   }
 
   /** Faint when hidden from players, fainter on a floor not shown (the GM looks at another level). */
@@ -222,6 +222,12 @@ export class TokenLayer {
     const double = this.lastClick.id === id && now - this.lastClick.at < DOUBLE_CLICK_MS;
     this.lastClick = { id, at: double ? 0 : now };
     return double;
+  }
+
+  /** A sword over what an armed attack would hit, the reticle while a spell picks creatures. */
+  private cursorOver(token: TokenView): string {
+    if (!this.isTarget(token)) return 'pointer';
+    return this.session.actions.aiming?.mode === 'creatures' ? 'crosshair' : 'attack';
   }
 
   private isTarget(token: TokenView): boolean {
