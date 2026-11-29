@@ -26,7 +26,7 @@ export interface FormulaVars {
 }
 
 /** Every name a formula may use, and which value it reads. */
-const NAMES: Readonly<Record<string, keyof FormulaVars>> = {
+export const FORMULA_NAMES: Readonly<Record<string, keyof FormulaVars>> = {
   str: 'str',
   strength: 'str',
   dex: 'dex',
@@ -139,7 +139,7 @@ type Read = { kind: 'number'; value: number } | { kind: 'dice'; dice: string; ty
 /** One term: dice ("2d6 fire"), or numbers and names ("2*dex"), maybe with a damage type ("3 radiant"). */
 function readTerm({ sign, text }: Term, vars: FormulaVars): Read {
   const typed = lastWord(text);
-  const type = typed && !(typed.word in NAMES) ? damageType(typed.word) : undefined;
+  const type = typed && !(typed.word in FORMULA_NAMES) ? damageType(typed.word) : undefined;
   const body = type ? typed!.body : text;
   const dice = /^\d*[dв]\d/iu.test(body.replace(/\s/g, '')) ? diceFormula(body) : undefined;
   if (dice) {
@@ -160,10 +160,10 @@ function damageType(word: string): DamageType {
 function number(text: string, vars: FormulaVars): number {
   const src = diceText(text);
   for (const name of src.match(/[a-z]+/g) ?? []) {
-    if (!(name in NAMES))
+    if (!(name in FORMULA_NAMES))
       throw new Error(`"${name}" isn't a name the formula knows (use str, dex, mod, prof, level...)`);
   }
-  const values = Object.fromEntries(Object.entries(NAMES).map(([name, key]) => [name, vars[key]]));
+  const values = Object.fromEntries(Object.entries(FORMULA_NAMES).map(([name, key]) => [name, vars[key]]));
   return evaluate(src, values);
 }
 

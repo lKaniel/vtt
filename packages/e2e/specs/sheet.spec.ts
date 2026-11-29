@@ -146,6 +146,31 @@ test('the GM gives a weapon a damage formula with two damage types and an attack
   await expect(row).toContainText('+7');
 });
 
+test('the damage formula offers damage types and names while typing, and fixes a misspelt one', async ({ page }) => {
+  await atTable(page, GM);
+  const sheet = await openBram(page);
+  const attacks = sheet.getByRole('region', { name: 'Attacks' });
+  await attacks.getByRole('button', { name: 'Edit Longsword' }).click();
+  const editor = page.getByRole('dialog', { name: /Longsword/ });
+  const formula = editor.getByRole('combobox', { name: 'Damage formula' });
+  await formula.pressSequentially('1d8 + 1d6 fi');
+  await expect(page.getByRole('option', { name: /fire/ })).toBeVisible();
+  await formula.press('Enter');
+  await expect(formula).toHaveValue('1d8 + 1d6 fire');
+
+  await formula.pressSequentially(' + 2*de');
+  await expect(page.getByRole('option', { name: /^dex\b/ })).toBeVisible();
+  await page.getByRole('option', { name: /^dex\b/ }).click();
+  await expect(formula).toHaveValue('1d8 + 1d6 fire + 2*dex');
+
+  await formula.fill('1d8 + 1d6 fier');
+  await expect(formula).toHaveAttribute('aria-invalid', 'true');
+  await expect(editor).toContainText('Did you mean fire?');
+  await editor.getByRole('button', { name: 'Use fire' }).click();
+  await expect(formula).toHaveValue('1d8 + 1d6 fire');
+  await expect(formula).toHaveAttribute('aria-invalid', 'false');
+});
+
 test("the GM adds a campaign skill and it rolls from every sheet's skills", async ({ page }) => {
   await atTable(page, GM);
   await page.getByRole('tab', { name: 'Compendium' }).click();
