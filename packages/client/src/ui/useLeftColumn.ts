@@ -29,7 +29,13 @@ export function useLeftColumn(): (strip: HTMLElement | null) => (() => void) | u
   return useCallback((strip: HTMLElement | null) => {
     const table = strip?.parentElement;
     if (!strip || !table) return undefined;
-    const watch = new ResizeObserver(() => measure());
+    // Measured on the next frame: moving the column resizes what is watched,
+    // and doing that inside the observer's callback is a ResizeObserver loop error.
+    let frame = 0;
+    const watch = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     const measure = () => {
       const top = leftColumnTop(edgesOf(strip.children, table), COLUMN_RIGHT);
       table.style.setProperty('--left-top', `${top}px`);
@@ -43,6 +49,9 @@ export function useLeftColumn(): (strip: HTMLElement | null) => (() => void) | u
     watch.observe(strip);
     for (const child of strip.children) watch.observe(child);
     measure();
-    return () => watch.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    };
   }, []);
 }

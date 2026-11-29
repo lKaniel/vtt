@@ -247,11 +247,12 @@ test.describe('the scene picker and the party on any screen', () => {
       await atTable(page, GM);
       await expect(page.locator('[data-slot=scene-nav]')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Start combat' })).toBeVisible();
-      expect(await overlaps(page, LEFT)).toEqual([]);
+      await expect.poll(() => overlaps(page, LEFT)).toEqual([]);
 
       await page.evaluate(() => vtt.send({ t: 'combatStart', tokens: ['bram', 'orrin', 'vesper'] }));
       await expect(page.getByRole('button', { name: 'End combat' })).toBeVisible();
-      expect(await overlaps(page, LEFT)).toEqual([]);
+      // The column is measured a frame after the strip changes.
+      await expect.poll(() => overlaps(page, LEFT)).toEqual([]);
     });
   }
 });
