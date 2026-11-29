@@ -30,6 +30,16 @@ describe('foundrySheet', () => {
     expect(sheet(goblin)).toEqual({ sheet: { monster: 'goblin', hp: 4 }, skipped: [] });
   });
 
+  it('keeps the saving throws a monster we do not have is proficient in', () => {
+    const scores = abilities(8, 14, 10, 10, 8, 8);
+    const system = {
+      ...goblin.system,
+      abilities: { ...scores, dex: { value: 14, proficient: 1 }, wis: { value: 8, proficient: 2 } },
+    };
+    const { sheet: s } = sheet({ ...goblin, name: 'Grik the Wary', system });
+    expect(s.stats).toMatchObject({ saves: { dex: 1, wis: 2 } });
+  });
+
   it('reads a monster we do not have from its numbers, attacks from its weapons', () => {
     const grik = {
       ...goblin,

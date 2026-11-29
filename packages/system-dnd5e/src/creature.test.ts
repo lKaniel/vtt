@@ -31,6 +31,18 @@ describe('resolveCreature', () => {
     expect(c.attacks.map((a) => a.name)).toEqual(['Scimitar', 'Shortbow']);
   });
 
+  it('lets the sheet change which saves are proficient, and give expertise', () => {
+    const plain = resolveCreature(token({ monster: 'mage' }), srdFor('2024'))!;
+    expect(plain.proficientSaves).toEqual(['int', 'wis']);
+    const c = resolveCreature(
+      token({ monster: 'mage', stats: { saves: { int: 0, dex: 1, cha: 2 } } }),
+      srdFor('2024'),
+    )!;
+    expect(c.saves).toMatchObject({ int: 3, wis: 4, dex: 5, cha: 6 });
+    expect(c.proficientSaves).toEqual(['wis', 'dex', 'cha']);
+    expect(c.expertSaves).toEqual(['cha']);
+  });
+
   it('lets the token override the stat block and track damage', () => {
     const c = resolveCreature(token({ monster: 'goblin-warrior', hp: 4, stats: { ac: 17 } }), srdFor('2024'))!;
     expect(c).toMatchObject({ ac: 17, maxHp: 10, hp: 4 });

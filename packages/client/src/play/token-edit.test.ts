@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   classRows,
+  cycleSave,
   cycleSkill,
   setSkillAbility,
   setSkillValue,
@@ -98,6 +99,17 @@ describe('cycleSkill', () => {
     const two = cycleSkill(one, 'stealth');
     expect(two.stats).toEqual({ skills: ['stealth'], expertise: ['stealth'] });
     expect(cycleSkill(two, 'stealth').stats).toBeUndefined();
+  });
+});
+
+describe('cycleSave', () => {
+  it('steps a save from what the sheet shows to the next: none, proficient, expertise', () => {
+    const blank: Parameters<typeof setStat>[0] = {};
+    const one = cycleSave(blank, 'con', 1);
+    expect(one.stats).toEqual({ saves: { con: 2 } });
+    const two = cycleSave(one, 'con', 2);
+    expect(two.stats).toEqual({ saves: { con: 0 } });
+    expect(cycleSave(two, 'dex', 0).stats).toEqual({ saves: { con: 0, dex: 1 } });
   });
 });
 

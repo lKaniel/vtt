@@ -20,6 +20,7 @@ import { grantedFeatures } from './class-options.ts';
 import { type ArmorWeight, withFightingStyles } from './class-styles.ts';
 import { bloodiedPassives } from './chapters.ts';
 import { abilityMod, fitScores, proficiencyForLevel } from './creature-math.ts';
+import { kindAndSaves } from './creature-saves.ts';
 import type { Affected } from './effects.ts';
 import { changed, changedBase, changedList } from './effect-changes.ts';
 import { legendaryParts, type LegendaryParts } from './legendary.ts';
@@ -33,7 +34,7 @@ import { armorEffects, trainedWithWeapon, type Training, trainingOf } from './tr
 import { unarmedStrike, weaponAttack } from './gear-attacks.ts';
 import { withUnarmed } from './unarmed.ts';
 import type { Token } from './token-schema.ts';
-import type { Class, Condition, Effect } from './spell-schema.ts';
+import type { Condition, Effect } from './spell-schema.ts';
 import {
   ABILITIES,
   type Abilities,
@@ -90,6 +91,8 @@ export interface Creature extends Affected, LegendaryParts {
   rank?: number;
   /** The saving throws it adds its proficiency to (the class's, or the stat block's). */
   proficientSaves?: Ability[];
+  /** The saves it adds its proficiency to twice (set on the sheet, `stats.saves`). */
+  expertSaves?: Ability[];
   /** Skills its stat block is proficient in, and those it has expertise in (a character's are in its stats). */
   skills?: string[];
   expertise?: string[];
@@ -154,7 +157,7 @@ export function resolveCreature(raw: Token, books: Content): Creature | undefine
       training,
     }),
     ...defenses(stats, monster),
-    ...kindAndSaves(monster, cls, { abilities, proficiency }, features),
+    ...kindAndSaves(monster, cls, { abilities, proficiency }, { features, set: stats.saves }),
     ...effectParts(token, features, content.edition, monster?.conditionImmunities),
     ...classParts(levels, monster),
     caster: withHandedSpells(casterOf(token, monster, { abilities, proficiency }, content), token, content),
@@ -252,22 +255,6 @@ function changedScores(
   return changedBase(base.abilities, base.proficiency, effects);
 }
 
-/** Creature type (characters are humanoid) and saving throws, proficient ones from the class or stat block. */
-function kindAndSaves(
-  monster: Monster | undefined,
-  cls: Class | undefined,
-  { abilities, proficiency }: { abilities: Abilities; proficiency: number },
-  features: readonly Pick<FeatureSheet, 'saveProficiencies'>[] = [],
-): Pick<Creature, 'type' | 'saves' | 'proficientSaves'> {
-  const learned = features.flatMap((f) => f.saveProficiencies ?? []);
-  const proficient = [...new Set([...(cls?.saves ?? monster?.saves ?? []), ...learned])];
-  return {
-    type: monster?.type ?? 'humanoid',
-    saves: saveBonuses(abilities, proficiency, proficient),
-    proficientSaves: [...proficient],
-  };
-}
-
 /** A character at 0 hp lies unconscious until it's healed. */
 function downed(token: Token): Effect[] {
   if (!makesDeathSaves(token) || token.hp === undefined || token.hp > 0) return [];
@@ -320,15 +307,6 @@ function classParts(
     sneakAttack: sneak ? `${Math.ceil(sneak.level / 2)}d6` : undefined,
     weaponMastery: levels.some((l) => l.cls?.weaponMastery),
   };
-}
-
-function saveBonuses(
-  abilities: Abilities,
-  proficiency: number,
-  proficient: readonly Ability[],
-): Record<Ability, number> {
-  const entries = ABILITIES.map((a) => [a, abilityMod(abilities[a]) + (proficient.includes(a) ? proficiency : 0)]);
-  return Object.fromEntries(entries) as Record<Ability, number>;
 }
 
 /** Max hit points from the classes: the first class's full hit die at 1st level, each die's average after, plus Con each level. */

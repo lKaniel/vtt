@@ -105,6 +105,16 @@ function skillsOf(sys: Loose): string[] {
   });
 }
 
+/** The saving throws a monster's sheet marks proficient (1) or with expertise (2); half proficiency counts as none. */
+function savesOf(sys: Loose, npc: boolean): Stats['saves'] {
+  if (!npc) return undefined;
+  const levels = ABILITIES.flatMap((a) => {
+    const level = Math.floor(num(at(sys, `abilities.${a}.proficient`)) ?? 0);
+    return level >= 1 ? [[a, Math.min(2, level)] as const] : [];
+  });
+  return levels.length ? Object.fromEntries(levels) : undefined;
+}
+
 /** A flat or natural armor class; a computed one comes from the gear. */
 function acOf(sys: Loose): number | undefined {
   const ac = obj(at(sys, 'attributes.ac'));
@@ -236,6 +246,7 @@ function statsOf({ sys, items, npc, srd }: Read, classes: Classes, spells: strin
     ...(npc && !classes.stats.level && !classes.stats.classes ? { proficiency: prof } : {}),
     ...defensesOf(sys),
     ...opt('skills', skills.length > 0 && skills),
+    ...opt('saves', savesOf(sys, npc)),
     ...opt('proficiencies', trained.length > 0 && trained),
     ...opt('spells', spells.length > 0 && spells),
     ...(npc ? npcAttacks(items, srd, abilities, prof) : {}),
