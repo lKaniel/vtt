@@ -47,7 +47,6 @@ export function GameScreen({ gameId, onLeave }: Readonly<{ gameId?: string; onLe
   const host = useRef<HTMLDivElement>(null);
   useSession(session);
   const phone = usePhoneRoot();
-  const leftColumn = useLeftColumn();
 
   useEffect(() => openMap(session, host.current!), [session]);
 
@@ -65,11 +64,7 @@ export function GameScreen({ gameId, onLeave }: Readonly<{ gameId?: string; onLe
     // The party portraits move down under the scene navigation bar while it shows.
     <div className="game has-[[data-slot=scene-nav]]:[&_.party]:top-[calc(var(--left-top,50px)+44px)]!">
       <div className="map" ref={host} />
-      {/* The top bar and the fight controls share one row, so neither can lie over the other. */}
-      <div ref={leftColumn} className="top-strip phone:right-2 phone:left-2 phone:flex-wrap phone:gap-1.5">
-        <TopBar session={session} onLeave={onLeave} />
-        <TurnOrder session={session} />
-      </div>
+      <TopStrip session={session} onLeave={onLeave} />
       <SceneNav session={session} />
       <PartyBar session={session} />
       <MapTools session={session} />
@@ -94,6 +89,17 @@ export function GameScreen({ gameId, onLeave }: Readonly<{ gameId?: string; onLe
       <PauseBanner session={session} />
       <ObserveBanner session={session} />
       <TableReady key={session.scene} session={session} />
+    </div>
+  );
+}
+
+/** The top bar and the fight controls share one row, so neither can lie over the other; the left column starts under it. */
+function TopStrip({ session, onLeave }: Readonly<{ session: Session; onLeave: () => void }>) {
+  const leftColumn = useLeftColumn();
+  return (
+    <div ref={leftColumn} className="top-strip phone:right-2 phone:left-2 phone:flex-wrap phone:gap-1.5">
+      <TopBar session={session} onLeave={onLeave} />
+      <TurnOrder session={session} />
     </div>
   );
 }
