@@ -31,7 +31,7 @@ export function RollPickButton({ session }: Readonly<{ session: Session }>) {
         <Button
           variant={edge || crit ? 'default' : 'ghost'}
           size="sm"
-          className="h-6 px-1.5 text-xs"
+          className="h-6 px-1.5 text-sm"
           title={t('pick.title')}
           aria-label={t('pick.aria', { pick: label })}
         >

@@ -101,6 +101,7 @@ function Log({ session }: Readonly<{ session: Session }>) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t('chatPanel.messageOrR1d20')}
+          aria-label={t('chatPanel.messageOrR1d20')}
         />
         <SelectField
           className="w-[7.25rem] flex-none"

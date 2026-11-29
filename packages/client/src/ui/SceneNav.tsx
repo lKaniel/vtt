@@ -22,7 +22,11 @@ export function SceneNav({ session }: Readonly<{ session: Session }>) {
   if (scenes.length < 2) return null;
   const here = scenes.find((d) => d.id === session.scene) ?? scenes[0]!;
   return (
-    <nav data-slot="scene-nav" aria-label={t('sceneNav.label')} className="absolute top-[58px] left-2 z-20 w-[170px]">
+    <nav
+      data-slot="scene-nav"
+      aria-label={t('sceneNav.label')}
+      className="absolute top-[calc(var(--left-top,50px)+8px)] left-2 z-20 w-[170px]"
+    >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button size="sm" variant="outline" className="w-full justify-between" title={navLabel(here)}>

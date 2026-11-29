@@ -36,7 +36,12 @@ export function ClassesEdit({ value, update, rules }: Props) {
               </Field>
               <Field label={t('classes.level')}>
                 <div className="flex items-center gap-1">
-                  <NumberInput value={r.level} min={1} onChange={(l) => change(i, { level: l ?? 1 })} />
+                  <NumberInput
+                    value={r.level}
+                    min={1}
+                    label={t('classes.level')}
+                    onChange={(l) => change(i, { level: l ?? 1 })}
+                  />
                   <Button
                     variant="ghost"
                     size="icon-sm"

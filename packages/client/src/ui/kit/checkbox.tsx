@@ -9,7 +9,7 @@ function Checkbox({ className, ...props }: Readonly<React.ComponentProps<typeof 
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer size-4 shrink-0 cursor-pointer rounded-sm border border-input bg-black/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] outline-none hover:border-gold-dim focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-gold',
+        'peer hit-area size-4 shrink-0 pointer-coarse:size-6 cursor-pointer rounded-sm border border-input bg-black/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] outline-none hover:border-gold-dim focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-gold',
         className,
       )}
       {...props}

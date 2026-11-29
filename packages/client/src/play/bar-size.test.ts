@@ -25,8 +25,14 @@ describe('compact action bar rows', () => {
 
 describe('default bar size', () => {
   it('is compact on a short screen and full on a tall one', () => {
-    expect(defaultBarSize(640)).toBe('compact');
-    expect(defaultBarSize(719)).toBe('compact');
-    expect(defaultBarSize(768)).toBe('full');
+    expect(defaultBarSize(640, 1920)).toBe('compact');
+    expect(defaultBarSize(719, 1920)).toBe('compact');
+    expect(defaultBarSize(768, 1920)).toBe('full');
+  });
+
+  it('is compact on a narrow screen, where the full bar would cover the side panel and the map tools', () => {
+    expect(defaultBarSize(768, 1024)).toBe('compact');
+    expect(defaultBarSize(800, 1280)).toBe('compact');
+    expect(defaultBarSize(768, 1366)).toBe('full');
   });
 });

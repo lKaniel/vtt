@@ -48,6 +48,7 @@ function AbilityBox(props: Readonly<SheetProps & { ability: Ability }>) {
           className="h-6 w-14 text-center text-xs"
           value={value.stats?.abilities?.[a]}
           placeholder={sheet.abilities[a]}
+          label={t('sheet.scoreOf', { ability: name })}
           onChange={(v) => update((d) => setAbility(d, a, v))}
         />
       ) : (

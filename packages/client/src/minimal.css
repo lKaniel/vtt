@@ -86,8 +86,15 @@
   max-width: none;
   transform: none;
 }
+/* Short of room the top bar shortens the game's name; on a narrow screen it wraps onto a second line
+   rather than run under the side panel. */
 .top-strip .topbar {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.top-strip .topbar .world-name {
+  flex: 0 1 auto;
+  min-width: 40px;
 }
 .top-strip .turn-order {
   flex: 1;
@@ -130,15 +137,26 @@
 }
 @media (max-width: 800px) {
   .top-strip {
-    right: 8px;
     flex-wrap: wrap;
+  }
+  .top-strip .topbar {
+    flex-wrap: wrap;
+  }
+  /* The party is a row of faces here, wrapping before the side panel (a phone lays it out itself). */
+  html:not(.phone) .party {
+    flex-wrap: wrap;
+    right: calc(var(--side-w) + 8px);
+  }
+  html:not(.phone) .party .member {
+    width: auto;
   }
 }
 
 /* ---------- Party ---------- */
 
 .party {
-  top: 58px;
+  /* Under the top bar, or under the fight controls when they wrap to the left edge (ui/useLeftColumn.ts). */
+  top: calc(var(--left-top, 50px) + 8px);
   left: 8px;
   gap: 4px;
 }
@@ -233,6 +251,8 @@
 .map-tools {
   left: 8px;
   bottom: 8px;
+  /* A mode's tools, opened on purpose, sit over the action bar's corner rather than under it. */
+  z-index: 7;
   flex-direction: row;
   align-items: flex-end;
   gap: 4px;

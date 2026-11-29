@@ -14,7 +14,7 @@ export function PartyBar({ session }: Readonly<{ session: Session }>) {
   if (mine.length === 0) return null;
   const turn = session.turns.current()?.id;
   return (
-    <nav className="party phone:top-12 phone:left-2 phone:flex-row">
+    <nav className="party phone:left-2 phone:flex-row">
       {mine.map((t) => {
         const cls = ['member', session.selected === t.id && 'selected', turn === t.id && 'acting'];
         return (

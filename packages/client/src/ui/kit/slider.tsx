@@ -8,6 +8,8 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  'aria-label': label,
+  'aria-labelledby': labelledBy,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
   const thumbs = (value ?? defaultValue ?? [min]).length;
@@ -19,7 +21,7 @@ function Slider({
       min={min}
       max={max}
       className={cn(
-        'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=horizontal]:h-5',
+        'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=horizontal]:h-6 pointer-coarse:data-[orientation=horizontal]:h-10',
         className,
       )}
       {...props}
@@ -37,7 +39,10 @@ function Slider({
         <SliderPrimitive.Thumb
           key={i}
           data-slot="slider-thumb"
-          className="block size-3.5 cursor-grab rounded-full border border-gold-bright/70 bg-linear-to-b from-[#e8d3a6] to-[#a88a5e] shadow-[0_1px_4px_rgba(0,0,0,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          // The thumb is what a screen reader reaches, so it carries the slider's name.
+          aria-label={label}
+          aria-labelledby={labelledBy}
+          className="block size-4 cursor-grab pointer-coarse:size-6 rounded-full border border-gold-bright/70 bg-linear-to-b from-[#e8d3a6] to-[#a88a5e] shadow-[0_1px_4px_rgba(0,0,0,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       ))}
     </SliderPrimitive.Root>

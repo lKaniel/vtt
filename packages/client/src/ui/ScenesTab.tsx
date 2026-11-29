@@ -217,11 +217,15 @@ function SceneSettings({ session, doc }: Readonly<{ session: Session; doc: Doc }
       </label>
       <label>
         <span>{t('scenesTab.gridOpacity')}</span>
-        <Amount value={num(doc, 'gridOpacity', 0.16)} onDone={(v) => edit({ gridOpacity: v })} />
+        <Amount
+          label={t('scenesTab.gridOpacity')}
+          value={num(doc, 'gridOpacity', 0.16)}
+          onDone={(v) => edit({ gridOpacity: v })}
+        />
       </label>
       <label>
-        <span>Darkness</span>
-        <Amount value={num(doc, 'darkness', 0)} onDone={(v) => edit({ darkness: v })} />
+        <span>{t('mapTools.darkness')}</span>
+        <Amount label={t('mapTools.darkness')} value={num(doc, 'darkness', 0)} onDone={(v) => edit({ darkness: v })} />
       </label>
       <label>
         <span>Background</span>
@@ -348,10 +352,11 @@ function NavFields({ session, doc, edit }: Readonly<{ session: Session; doc: Doc
 }
 
 /** 0 to 1, saved when let go. */
-function Amount({ value, onDone }: Readonly<{ value: number; onDone: (v: number) => void }>) {
+function Amount({ label, value, onDone }: Readonly<{ label: string; value: number; onDone: (v: number) => void }>) {
   const [v, setV] = useState(value);
   return (
     <Slider
+      aria-label={label}
       className="w-32"
       min={0}
       max={1}

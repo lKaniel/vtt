@@ -34,7 +34,7 @@ function NumberField({
     <div
       data-slot="number-field"
       className={cn(
-        'flex h-8 items-stretch overflow-hidden rounded-md border border-input bg-black/35 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] focus-within:border-gold focus-within:ring-2 focus-within:ring-ring/25',
+        'flex h-8 items-stretch pointer-coarse:h-10 overflow-hidden rounded-md border border-input bg-black/35 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] focus-within:border-gold focus-within:ring-2 focus-within:ring-ring/25',
         className,
       )}
     >
@@ -44,7 +44,7 @@ function NumberField({
       <input
         data-slot="number-field-input"
         inputMode="numeric"
-        className="w-full min-w-0 bg-transparent text-center font-body text-sm lining-nums tabular-nums outline-none"
+        className="w-full min-w-0 bg-transparent text-center font-body text-sm pointer-coarse:text-base lining-nums tabular-nums outline-none"
         {...props}
         {...draft}
         onBlur={(e) => {
@@ -66,7 +66,7 @@ function Step({ label, ...props }: React.ComponentProps<'button'> & { label: str
       data-slot="number-field-step"
       aria-label={label}
       tabIndex={-1}
-      className="flex w-6 shrink-0 cursor-pointer items-center justify-center text-gold hover:bg-white/5 hover:text-gold-bright disabled:cursor-default disabled:opacity-30 [&_svg]:size-3"
+      className="flex w-6 shrink-0 pointer-coarse:w-9 cursor-pointer items-center justify-center text-gold hover:bg-white/5 hover:text-gold-bright disabled:cursor-default disabled:opacity-30 [&_svg]:size-3"
       {...props}
     />
   );

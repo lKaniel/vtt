@@ -139,7 +139,7 @@ function Who({ session, token }: Readonly<{ session: Session; token: TokenView }
     <div className="ab-who">
       {session.canEdit(token.id) ? (
         <Pressable
-          className="ab-name ab-edit"
+          className="ab-name ab-edit inline-flex min-h-6 items-center"
           title={t('actionBar.editSheetE')}
           onClick={() => session.sheets.open({ kind: 'token', id: token.id }, true)}
         >

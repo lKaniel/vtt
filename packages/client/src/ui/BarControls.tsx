@@ -63,7 +63,7 @@ export function RowPager({
       <Button
         variant="ghost"
         size="icon-sm"
-        className="h-4 w-5"
+        className="h-4 w-5 pointer-coarse:h-6 pointer-coarse:w-8"
         title={t('bar.rowUp')}
         aria-label={t('bar.rowUp')}
         onClick={() => onRow(at - 1)}
@@ -76,7 +76,7 @@ export function RowPager({
       <Button
         variant="ghost"
         size="icon-sm"
-        className="h-4 w-5"
+        className="h-4 w-5 pointer-coarse:h-6 pointer-coarse:w-8"
         title={t('bar.rowDown')}
         aria-label={t('bar.rowDown')}
         onClick={() => onRow(at + 1)}

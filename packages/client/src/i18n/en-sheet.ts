@@ -79,6 +79,8 @@ export const EN_SHEET = {
   'sheet.saveOf': '{ability} saving throw',
   'sheet.proficient': 'Proficient',
   'sheet.score': 'Score',
+  'sheet.scoreOf': '{ability} score',
+  'sheet.hpAmount': 'Hit points to take or heal',
   'sheet.armour': 'Armour class',
   'sheet.hp': 'Hit points',
   'sheet.hpMax': 'Max',

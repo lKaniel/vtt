@@ -30,6 +30,7 @@ import { RollDialog } from './RollDialog.tsx';
 import { LevelPrompt } from './LevelPrompt.tsx';
 import { TileQuestion } from './TileQuestion.tsx';
 import { SceneNav } from './SceneNav.tsx';
+import { useLeftColumn } from './useLeftColumn.ts';
 import { TokenHud } from './TokenHud.tsx';
 import { TurnOrder } from './TurnOrder.tsx';
 import { useSession } from './useSession.ts';
@@ -61,13 +62,9 @@ export function GameScreen({ gameId, onLeave }: Readonly<{ gameId?: string; onLe
 
   return (
     // The party portraits move down under the scene navigation bar while it shows.
-    <div className="game has-[[data-slot=scene-nav]]:[&_.party]:top-[94px]!">
+    <div className="game has-[[data-slot=scene-nav]]:[&_.party]:top-[calc(var(--left-top,50px)+44px)]!">
       <div className="map" ref={host} />
-      {/* The top bar and the fight controls share one row, so neither can lie over the other. */}
-      <div className="top-strip phone:right-2 phone:left-2 phone:flex-wrap phone:gap-1.5">
-        <TopBar session={session} onLeave={onLeave} />
-        <TurnOrder session={session} />
-      </div>
+      <TopStrip session={session} onLeave={onLeave} />
       <SceneNav session={session} />
       <PartyBar session={session} />
       <MapTools session={session} />
@@ -96,10 +93,22 @@ export function GameScreen({ gameId, onLeave }: Readonly<{ gameId?: string; onLe
   );
 }
 
+/** The top bar and the fight controls share one row, so neither can lie over the other; the left column starts under it. */
+function TopStrip({ session, onLeave }: Readonly<{ session: Session; onLeave: () => void }>) {
+  const leftColumn = useLeftColumn();
+  return (
+    <div ref={leftColumn} className="top-strip phone:right-2 phone:left-2 phone:flex-wrap phone:gap-1.5">
+      <TopBar session={session} onLeave={onLeave} />
+      <TurnOrder session={session} />
+    </div>
+  );
+}
+
 /** The bar across the top: connection, game and scene, clock, you, pause, undo, Claude, settings, leave. */
 function TopBar({ session, onLeave }: Readonly<{ session: Session; onLeave: () => void }>) {
   return (
-    <header className="topbar frame phone:w-full phone:gap-1 phone:px-2">
+    // Its icon buttons keep their size on a touch screen (with a 24 px hit area), so the bar stays one line.
+    <header className="topbar frame phone:w-full phone:gap-1 phone:px-2 pointer-coarse:[&_[data-slot=button]]:size-6">
       <span
         className={`status status-${session.status}`}
         title={session.status === 'open' ? 'Connected' : session.status}

@@ -2,6 +2,8 @@
 // panel) each keep their own place: on a laptop screen and on a small one,
 // out of a fight and in one, none of them lies over another.
 
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../support/fixtures.ts';
 import { addTokens } from '../support/files.ts';
@@ -217,4 +219,40 @@ test('a filled action bar slot wears the same frame as an empty one', async ({ p
   expect(filled.frame).toContain('slot-frame');
   expect(filled.inset).toBe('6px');
   expect((await look('.ab-grid .tile.empty')).frame).toContain('slot-frame');
+});
+
+/** Puts the mill road in the scene navigation, so the GM gets the scene picker. */
+async function sceneInNav(dir: string): Promise<void> {
+  const file = join(dir, 'scenes', 'mill-road', 'scene.json');
+  const scene = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>;
+  await writeFile(file, JSON.stringify({ ...scene, navigation: true }, null, 2));
+}
+
+const LEFT = { ...FRAME, 'scene picker': '[data-slot=scene-nav]' };
+
+test.describe('the scene picker and the party on any screen', () => {
+  test.use({ serverOptions: { prepare: sceneInNav } });
+
+  for (const viewport of [
+    { width: 768, height: 1024 },
+    { width: 1024, height: 640 },
+    { width: 1280, height: 720 },
+    { width: 1536, height: 864 },
+    { width: 1920, height: 1080 },
+  ]) {
+    test(`at ${viewport.width}x${viewport.height} they stay under the top bar and clear of Start combat`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await atTable(page, GM);
+      await expect(page.locator('[data-slot=scene-nav]')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Start combat' })).toBeVisible();
+      await expect.poll(() => overlaps(page, LEFT)).toEqual([]);
+
+      await page.evaluate(() => vtt.send({ t: 'combatStart', tokens: ['bram', 'orrin', 'vesper'] }));
+      await expect(page.getByRole('button', { name: 'End combat' })).toBeVisible();
+      // The column is measured a frame after the strip changes.
+      await expect.poll(() => overlaps(page, LEFT)).toEqual([]);
+    });
+  }
 });

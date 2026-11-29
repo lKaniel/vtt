@@ -1107,13 +1107,6 @@ h4 {
 }
 
 @media (max-width: 800px) {
-  .chat {
-    height: 34vh;
-    width: auto;
-    left: 12px;
-    top: auto;
-    bottom: 230px;
-  }
   .party {
     flex-direction: row;
   }
@@ -1511,7 +1504,7 @@ h4 {
   gap: 1px;
   padding: 0;
   font-family: var(--body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   background: none;

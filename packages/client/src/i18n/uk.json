@@ -531,6 +531,8 @@
   "sheet.saveOf": "Рятівний кидок: {ability}",
   "sheet.proficient": "Володіння",
   "sheet.score": "Значення",
+  "sheet.scoreOf": "Значення: {ability}",
+  "sheet.hpAmount": "Скільки хітів відняти або повернути",
   "sheet.armour": "Клас обладунку",
   "sheet.hp": "Хіти",
   "sheet.hpMax": "Макс.",

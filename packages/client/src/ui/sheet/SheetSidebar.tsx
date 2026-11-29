@@ -52,6 +52,7 @@ function ArmourClass({ value, update, sheet, edit }: Readonly<SheetProps>) {
           className="relative h-6 w-10 px-0 text-center font-display text-sm"
           value={value.stats?.ac}
           placeholder={sheet.ac}
+          label={t('sheet.armour')}
           onChange={(v) => update((d) => setStat(d, 'ac', v))}
         />
       ) : (
@@ -112,7 +113,7 @@ function HpEdit({ value, update, sheet }: Readonly<SheetProps>) {
           onChange={(v) => update((d) => withKey(d, 'tempHp', v === 0 ? undefined : v))}
         />
       </SmallField>
-      <NumberInput value={amount} min={0} onChange={setAmount} placeholder="±" />
+      <NumberInput value={amount} min={0} onChange={setAmount} placeholder="±" label={t('sheet.hpAmount')} />
       <Button variant="outline" size="sm" onClick={() => apply(-1)} title={t('sheet.damage')}>
         {t('sheet.hit')}
       </Button>
@@ -202,7 +203,7 @@ function Exhaustion({ session, value, kind, update, edit, sheet }: Readonly<Shee
             key={k}
             variant="ghost"
             className={cn(
-              'size-5 rounded-full border border-gold-dim p-0 font-body text-[10px] disabled:opacity-100',
+              'size-6 rounded-full border border-gold-dim p-0 font-body text-xs disabled:opacity-100',
               k < level && 'border-destructive bg-destructive/60 text-foreground',
             )}
             disabled={!canSet}

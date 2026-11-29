@@ -531,6 +531,8 @@
   "sheet.saveOf": "Спасбросок: {ability}",
   "sheet.proficient": "Владение",
   "sheet.score": "Значение",
+  "sheet.scoreOf": "Значение: {ability}",
+  "sheet.hpAmount": "Сколько хитов отнять или вернуть",
   "sheet.armour": "Класс доспеха",
   "sheet.hp": "Хиты",
   "sheet.hpMax": "Макс.",

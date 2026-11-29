@@ -265,6 +265,7 @@ function QtyField(p: Readonly<RowProps>) {
   return (
     <NumberInput
       className="h-7 text-center"
+      label={t('sheet.qty')}
       value={list[p.index]!.qty}
       min={1}
       onChange={(v) =>
