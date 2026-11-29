@@ -1,11 +1,21 @@
-import { AbilitySchema, CastingTimeSchema, DamageTypeSchema, type Spell, SpellSchema } from '@vtt/system-dnd5e';
+import type { ReactNode } from 'react';
+import { CastingTimeSchema, type Spell, SpellSchema } from '@vtt/system-dnd5e';
+import { toggleIn } from '../../content/spell-edit.ts';
 import { Checkbox } from '../kit/checkbox.tsx';
 import { Input } from '../kit/input.tsx';
 import { NumberField } from '../kit/number-field.tsx';
 import { SelectField } from '../kit/select.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../kit/tabs.tsx';
 import { Textarea } from '../kit/textarea.tsx';
-import { choices, Field, Problem, useChecked, NameField } from './fields.tsx';
+import { choices, Field, NameField, Problem, type SpellChange, Tick, useChecked } from './fields.tsx';
+import { SpellEffectFields } from './SpellEffectFields.tsx';
+import { SpellReachFields, SpellRollFields } from './SpellRollFields.tsx';
 import { t } from '../../i18n/index.ts';
+
+// A spell made or changed by hand: its basics, whom it reaches (targets, an
+// area, a lasting zone), how it lands (attack or save, damage, healing,
+// upcasting) and what it leaves on those it lands on, in four tabs. Every
+// field is one the engine runs, so a homemade spell plays like a book one.
 
 const SCHOOLS = [
   'abjuration',
@@ -24,103 +34,119 @@ const CASTING = {
   minute: 'spellForm.minute',
   hour: 'spellForm.hour',
 } as const;
+const COMPONENTS = ['v', 's', 'm'] as const;
 
-/** A homemade spell: its level and casting, and what it does (an attack or save, damage or healing). */
-export function SpellForm({ spell, onSave }: Readonly<{ spell: Spell; onSave: (spell: Spell) => void }>) {
-  const { draft, change, problem } = useChecked<Spell>(spell, SpellSchema, onSave);
+/**
+ * A homemade spell's editor. `extra` goes at the top of the first tab (the
+ * sheet's "cast with" pick for a spell copied from the book).
+ */
+export function SpellForm({
+  spell,
+  onSave,
+  extra,
+}: Readonly<{ spell: Spell; onSave: (spell: Spell) => void; extra?: ReactNode }>) {
+  const { draft, change, replace, problem } = useChecked<Spell>(spell, SpellSchema, onSave);
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <NameField name={draft.name} onChange={(name) => change({ name })} />
+    <Tabs defaultValue="basics" data-slot="spell-form">
+      <TabsList>
+        <TabsTrigger value="basics">{t('spellForm.tabBasics')}</TabsTrigger>
+        <TabsTrigger value="reach">{t('spellForm.tabReach')}</TabsTrigger>
+        <TabsTrigger value="roll">{t('spellForm.tabRoll')}</TabsTrigger>
+        <TabsTrigger value="effect">{t('spellForm.tabEffect')}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="basics" className="grid grid-cols-2 gap-3">
+        {extra}
+        <SpellBasics spell={draft} change={change} />
+      </TabsContent>
+      <TabsContent value="reach" className="grid grid-cols-2 gap-3">
+        <SpellReachFields spell={draft} replace={replace} change={change} />
+      </TabsContent>
+      <TabsContent value="roll" className="grid grid-cols-2 gap-3">
+        <SpellRollFields spell={draft} replace={replace} change={change} />
+      </TabsContent>
+      <TabsContent value="effect" className="grid grid-cols-2 gap-3">
+        <SpellEffectFields spell={draft} replace={replace} />
+      </TabsContent>
+      <Problem text={problem} />
+    </Tabs>
+  );
+}
+
+function SpellBasics({ spell, change }: Readonly<{ spell: Spell; change: SpellChange }>) {
+  return (
+    <>
+      <NameField name={spell.name} onChange={(name) => change({ name })} />
       <Field label={t('spellForm.level')}>
-        <NumberField value={draft.level} min={0} max={9} onValueChange={(level) => change({ level })} />
+        <NumberField
+          aria-label={t('spellForm.level')}
+          value={spell.level}
+          min={0}
+          max={9}
+          onValueChange={(level) => change({ level })}
+        />
       </Field>
       <Field label={t('spellForm.school')}>
-        <SelectField value={draft.school} onValueChange={(school) => change({ school })} options={choices(SCHOOLS)} />
+        <SelectField value={spell.school} onValueChange={(school) => change({ school })} options={choices(SCHOOLS)} />
       </Field>
       <Field label={t('spellForm.casting')}>
         <SelectField
-          value={draft.castingTime}
+          value={spell.castingTime}
           onValueChange={(v) => change({ castingTime: v as Spell['castingTime'] })}
           options={CastingTimeSchema.options.map((c) => ({ value: c, label: t(CASTING[c]) }))}
         />
       </Field>
       <Field label={t('spellForm.range')}>
-        <NumberField value={draft.range} min={0} step={5} onValueChange={(range) => change({ range })} />
+        <NumberField
+          aria-label={t('spellForm.range')}
+          value={spell.range}
+          min={0}
+          step={5}
+          onValueChange={(range) => change({ range })}
+        />
       </Field>
-      <Field label={t('spellForm.duration')}>
-        <Input value={draft.duration} onChange={(e) => change({ duration: e.target.value })} />
+      <SpellTiming spell={spell} change={change} />
+      <Field label={t('spellForm.components')} wide group>
+        <div className="flex gap-4">
+          {COMPONENTS.map((c) => (
+            <label key={c} className="flex items-center gap-1.5 text-sm uppercase">
+              <Checkbox
+                checked={spell.components.includes(c)}
+                onCheckedChange={(on) => change({ components: toggleIn(spell.components, c, on === true) })}
+              />
+              {c}
+            </label>
+          ))}
+        </div>
       </Field>
-      <Field label={t('spellForm.concentration')}>
-        <Checkbox checked={draft.concentration} onCheckedChange={(on) => change({ concentration: on === true })} />
-      </Field>
-      <SpellEffectFields spell={draft} change={change} />
       <Field label={t('own.description')} wide>
-        <Textarea rows={4} value={draft.description} onChange={(e) => change({ description: e.target.value })} />
+        <Textarea rows={4} value={spell.description} onChange={(e) => change({ description: e.target.value })} />
       </Field>
-      <div className="col-span-2">
-        <Problem text={problem} />
-      </div>
-    </div>
+    </>
   );
 }
 
-/** The select's value for how a spell lands. */
-function rollOf(spell: Spell): string {
-  if (spell.attack) return `attack-${spell.attack}`;
-  return spell.save ? `save-${spell.save.ability}` : '';
-}
-
-/** How it lands (an attack roll, a saving throw or neither) and its damage or healing. */
-function SpellEffectFields({ spell, change }: Readonly<{ spell: Spell; change: (p: Partial<Spell>) => void }>) {
-  const roll = rollOf(spell);
-  const setRoll = (v: string) => {
-    if (v.startsWith('attack-')) change({ attack: v.slice(7) as Spell['attack'], save: undefined });
-    else if (v.startsWith('save-'))
-      change({ attack: undefined, save: { ability: v.slice(5) as never, onSave: 'half', onCast: true } });
-    else change({ attack: undefined, save: undefined });
-  };
-  const hit = spell.damage[0];
+/** How long it lasts: the words, the rounds the engine counts, concentration and ritual. */
+function SpellTiming({ spell, change }: Readonly<{ spell: Spell; change: SpellChange }>) {
   return (
     <>
-      <Field label={t('spellForm.lands')} wide>
-        <SelectField
-          value={roll}
-          onValueChange={setRoll}
-          options={[
-            { value: '', label: t('spellForm.always') },
-            { value: 'attack-melee', label: t('spellForm.melee') },
-            { value: 'attack-ranged', label: t('spellForm.ranged') },
-            ...AbilitySchema.options.map((a) => ({
-              value: `save-${a}`,
-              label: t('spellForm.save', { ability: a.toUpperCase() }),
-            })),
-          ]}
+      <Field label={t('spellForm.duration')}>
+        <Input value={spell.duration} onChange={(e) => change({ duration: e.target.value })} />
+      </Field>
+      <Field label={t('spellForm.rounds')}>
+        <NumberField
+          aria-label={t('spellForm.rounds')}
+          value={spell.rounds ?? 0}
+          min={0}
+          max={100000}
+          onValueChange={(n) => change({ rounds: n || undefined })}
         />
       </Field>
-      <Field label={t('spellForm.damage')}>
-        <Input
-          value={hit?.dice ?? ''}
-          placeholder={t('spellForm.damageHint')}
-          onChange={(e) =>
-            change({ damage: e.target.value ? [{ dice: e.target.value, type: hit?.type ?? 'force' }] : [] })
-          }
-        />
-      </Field>
-      <Field label={t('spellForm.damageType')}>
-        <SelectField
-          value={hit?.type ?? 'force'}
-          disabled={!hit}
-          onValueChange={(v) => hit && change({ damage: [{ ...hit, type: v as typeof hit.type }] })}
-          options={choices(DamageTypeSchema.options)}
-        />
-      </Field>
-      <Field label={t('spellForm.heal')} wide>
-        <Input
-          value={spell.heal ?? ''}
-          placeholder={t('spellForm.healHint')}
-          onChange={(e) => change({ heal: e.target.value || undefined })}
-        />
-      </Field>
+      <Tick
+        label={t('spellForm.concentration')}
+        on={spell.concentration}
+        onChange={(concentration) => change({ concentration })}
+      />
+      <Tick label={t('spellForm.ritual')} on={spell.ritual} onChange={(ritual) => change({ ritual })} />
     </>
   );
 }

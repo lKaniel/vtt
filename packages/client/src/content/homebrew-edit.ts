@@ -1,5 +1,5 @@
 import { freeId, slugify } from '@vtt/core';
-import { type Class, ClassSchema, type LevelTable } from '@vtt/system-dnd5e';
+import { type Class, ClassSchema, type LevelTable, type Spell, SpellSchema } from '@vtt/system-dnd5e';
 
 // The GM's homebrew class editor: level tables written as text, a class to
 // start from, and the options a character of the class still has to pick.
@@ -46,4 +46,31 @@ export function classPatch(draft: Class): Record<string, unknown> {
 /** An id for a new row named `name`, free among `list`'s. */
 export function freshId(name: string, list: readonly { id: string }[]): string {
   return freeId(slugify(name) || 'item', (id) => list.some((x) => x.id === id), { bare: true });
+}
+
+/** A new homebrew spell document's fields: a 1st-level action spell at 60 ft. */
+export function blankSpell(id: string, name: string): Spell & { kind: 'spell' } {
+  return {
+    ...SpellSchema.parse({ id, name, level: 1, school: 'evocation', castingTime: 'action', range: 60 }),
+    kind: 'spell',
+  };
+}
+
+/** A homebrew document's spell, or a blank one named like it when it doesn't read as one. */
+export function spellOfDoc(doc: { id: string; name?: unknown } & Record<string, unknown>): Spell {
+  const parsed = SpellSchema.safeParse(doc);
+  if (parsed.success) return parsed.data;
+  return blankSpell(doc.id, typeof doc.name === 'string' ? doc.name : doc.id);
+}
+
+/** Fields of a document that aren't the spell's: its id, kind, ownership and the store's own. */
+const DOC_FIELDS = new Set(['id', 'kind', 'type', 'rev', 'ownership', 'folder', 'sort']);
+
+/** The edited spell as one patch of its document: fields it no longer has are removed (null). */
+export function spellPatch(doc: Record<string, unknown>, spell: Spell): Record<string, unknown> {
+  const { id: _id, ...rest } = spell;
+  const fields: Record<string, unknown> = rest;
+  const gone = Object.keys(doc).filter((k) => !DOC_FIELDS.has(k) && fields[k] === undefined);
+  const kept = Object.entries(fields).filter(([, v]) => v !== undefined);
+  return { ...Object.fromEntries(kept), ...Object.fromEntries(gone.map((k) => [k, null])) };
 }
