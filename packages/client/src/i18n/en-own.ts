@@ -109,6 +109,8 @@ export const EN_OWN = {
   'spellForm.fx.disadvantage': 'Its attacks have disadvantage',
   'spellForm.fx.attackBonus': 'Added to its attack rolls',
   'spellForm.fx.saveBonus': 'Added to its saving throws',
+  'spellForm.fx.attackedBonus': 'Added to attacks against it',
+  'spellForm.fx.grounded': "Can't fly or hover",
   'spellForm.fx.turnDamage': 'Damage at the start of its turns',
   'spellForm.fx.hint':
     'Left on each creature it hits or that fails its save. With concentration it ends when you stop concentrating.',

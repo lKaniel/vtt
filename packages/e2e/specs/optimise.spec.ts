@@ -32,12 +32,15 @@ const scene = (page: Page) =>
   page.evaluate(() => vtt.docs('scenes').find((d) => d.id === 'crossroads') as { bake?: string; optimised?: boolean });
 
 test('the GM optimises a scene into pictures, and goes back to edit it', async ({ page, server }) => {
+  // Drawing the crossroads in software WebGL takes about 40 s here and up to
+  // twice that on a CI runner: the bake alone may use 2 minutes.
+  test.setTimeout(240_000);
   await atTable(page, GM);
   await page.screenshot({ path: test.info().outputPath('1-edit.png') });
   // The map loads the blocks it shows (the bake itself only sends them).
-  const shown = page.waitForResponse((r) => /\/baked\/crossroads\/.+\.(webp|png)$/.test(r.url()), { timeout: 60_000 });
+  const shown = page.waitForResponse((r) => /\/baked\/crossroads\/.+\.(webp|png)$/.test(r.url()), { timeout: 120_000 });
   await page.getByRole('button', { name: 'Optimise', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible({ timeout: 120_000 });
   expect((await shown).ok()).toBe(true);
 
   const { bake, optimised } = await scene(page);

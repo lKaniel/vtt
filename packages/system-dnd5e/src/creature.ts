@@ -46,6 +46,7 @@ import {
 } from './stats-schema.ts';
 import type { Monster } from './monster-schema.ts';
 import { monsterFeatures, monsterSkills, withMonsterSpeeds } from './monster-parts.ts';
+import { groundedSpeeds, keptResistances } from './effect-extras.ts';
 import type { Armor, Item, Weapon } from './item-schema.ts';
 
 /** A token's game statistics, with everything derived from its gear, class and effects worked out. */
@@ -174,7 +175,7 @@ export function resolveCreature(raw: Token, books: Content): Creature | undefine
     armorWeight(gear.armor),
   );
   const carrying = withCarrying(styled, token, { monster, content });
-  return { ...carrying, speeds: withMonsterSpeeds(carrying.speeds, monster) };
+  return { ...carrying, speeds: groundedSpeeds(withMonsterSpeeds(carrying.speeds, monster), carrying.effects) };
 }
 
 /**
@@ -367,10 +368,9 @@ function applyEffects(c: Creature): Creature {
     ac: changed(Math.max(c.ac + sum('ac'), minAc), effects, 'ac'),
     speed: held ? 0 : Math.floor(speed * times),
     speeds: otherSpeeds(effects, Math.floor(speed * times)),
-    resistances: changedList(
-      [...c.resistances, ...effects.flatMap((e) => e.resistances ?? [])],
+    resistances: keptResistances(
+      changedList([...c.resistances, ...effects.flatMap((e) => e.resistances ?? [])], effects, 'resistances'),
       effects,
-      'resistances',
     ),
   };
 }

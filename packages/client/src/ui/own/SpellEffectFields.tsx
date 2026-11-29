@@ -13,7 +13,14 @@ import { type MessageKey, t } from '../../i18n/index.ts';
 // a save again each turn, damage each turn, and changes to any statistic.
 
 type Fx = EffectTemplate;
-type Flag = 'repeatSave' | 'endsOnDamage' | 'advantageAgainst' | 'disadvantageAgainst' | 'advantage' | 'disadvantage';
+type Flag =
+  | 'repeatSave'
+  | 'endsOnDamage'
+  | 'advantageAgainst'
+  | 'disadvantageAgainst'
+  | 'advantage'
+  | 'disadvantage'
+  | 'grounded';
 
 const FLAGS: [Flag, MessageKey][] = [
   ['repeatSave', 'spellForm.fx.repeatSave'],
@@ -22,6 +29,7 @@ const FLAGS: [Flag, MessageKey][] = [
   ['disadvantageAgainst', 'spellForm.fx.disadvantageAgainst'],
   ['advantage', 'spellForm.fx.advantage'],
   ['disadvantage', 'spellForm.fx.disadvantage'],
+  ['grounded', 'spellForm.fx.grounded'],
 ];
 const TYPES = choices(DamageTypeSchema.options);
 
@@ -69,7 +77,7 @@ export function SpellEffectFields({ spell, replace }: Readonly<{ spell: Spell; r
   );
 }
 
-/** Dice added to (or, with a minus, taken from) its attacks and saves: bless, bane. */
+/** Dice added to (or, with a minus, taken from) its attacks and saves (bless, bane), or attacks against it (blade ward). */
 function Bonuses({ fx, set }: Readonly<{ fx: Fx; set: (p: Partial<Fx>) => void }>) {
   return (
     <>
@@ -78,6 +86,13 @@ function Bonuses({ fx, set }: Readonly<{ fx: Fx; set: (p: Partial<Fx>) => void }
       </Field>
       <Field label={t('spellForm.fx.saveBonus')}>
         <Input value={fx.saveBonus ?? ''} placeholder="-1d4" onChange={(e) => set({ saveBonus: e.target.value })} />
+      </Field>
+      <Field label={t('spellForm.fx.attackedBonus')}>
+        <Input
+          value={fx.attackedBonus ?? ''}
+          placeholder="-1d4"
+          onChange={(e) => set({ attackedBonus: e.target.value })}
+        />
       </Field>
     </>
   );

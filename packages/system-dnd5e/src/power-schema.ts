@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ABILITIES } from './stats-schema.ts';
+import { extraEffectFields } from './effect-extra-schema.ts';
 
 // Point pools for homebrew classes: a class spends points from one pool on
 // its features instead of slots or uses (an illusionist's Lucidity). A
@@ -166,8 +167,9 @@ export const powerSpellFields = {
     .optional(),
 };
 
-/** Fields effects gain for pool features. */
+/** Fields effects gain for pool features, and the extra ones of effect-extra-schema.ts. */
 export const powerEffectFields = {
+  ...extraEffectFields,
   /** The bearer is linked to the effect's source (a Weave's open channel). */
   linked: z.boolean().optional(),
   /** The held pool use (`holds` on the source) this effect keeps going. */
