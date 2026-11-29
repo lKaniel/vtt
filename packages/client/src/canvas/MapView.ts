@@ -35,6 +35,7 @@ import { previewToken } from '../play/walking.ts';
 import { listenToWheel } from './wheel-zoom.ts';
 import { MapTouch } from './map-touch.ts';
 import { type Drag, dragTo, letGo, pressAt } from './map-drag.ts';
+import { themeCursors } from './cursors.ts';
 
 extensions.add(CullerPlugin);
 
@@ -126,6 +127,7 @@ export class MapView {
       return;
     }
     host.appendChild(this.app.canvas);
+    themeCursors(this.app.renderer.events);
     this.ground.addChild(this.chunks.ground, this.grid, this.items.container, this.chunks.walls);
     this.camera.addChild(this.ground, this.tokens.container, this.chunks.roofs, this.effects.container);
     this.overhead.addChild(this.preview.container, this.effects.labels, this.editor.container, this.brushes.container);

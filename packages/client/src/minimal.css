@@ -480,7 +480,7 @@
   width: 24px;
   height: 24px;
   color: var(--muted);
-  cursor: help;
+  cursor: var(--cursor-help);
 }
 .ab-help svg {
   width: 14px;

@@ -12,7 +12,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
       data-slot="tabs-list"
       // Tabs that do not fit a narrow window scroll sideways rather than squeeze or wrap.
       className={cn(
-        'inline-flex w-full items-center overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:thin]',
+        'inline-flex w-full items-center overflow-x-auto overflow-y-hidden border-b border-border scrollbar-slim',
         className,
       )}
       {...props}

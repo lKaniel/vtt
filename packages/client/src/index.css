@@ -4,7 +4,7 @@
  * (shadcn/ui, restyled in the game's look). The older hand-written styles in
  * style.css sit in their own layer, so Tailwind utilities always win over them.
  */
-@layer theme, pressable, legacy, base, components, utilities;
+@layer theme, chrome, pressable, legacy, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import './style.css' layer(legacy);
@@ -26,6 +26,146 @@
 
 /* Tailwind scans these for class names. */
 @source '../src';
+
+/*
+ * Themed cursors: 32 px pictures in public/art/cursors, then the hotspot (the
+ * pixel that points), then the browser's own as a fallback. Tailwind's
+ * cursor-* utilities, style.css and the map canvas (canvas/cursors.ts) all
+ * read these. Bronze in a dark outline, so they read on light and dark maps.
+ */
+@theme static {
+  --cursor-default: url('/art/cursors/default.svg') 4 3, default;
+  --cursor-pointer: url('/art/cursors/pointer.svg') 10 2, pointer;
+  --cursor-grab: url('/art/cursors/grab.svg') 16 14, grab;
+  --cursor-grabbing: url('/art/cursors/grabbing.svg') 16 15, grabbing;
+  --cursor-text: url('/art/cursors/text.svg') 16 16, text;
+  --cursor-move: url('/art/cursors/move.svg') 16 16, move;
+  --cursor-crosshair: url('/art/cursors/crosshair.svg') 16 16, crosshair;
+  /* An armed attack, over the creature it would hit. */
+  --cursor-attack: url('/art/cursors/attack.svg') 3 3, crosshair;
+  --cursor-not-allowed: url('/art/cursors/not-allowed.svg') 4 3, not-allowed;
+  --cursor-help: url('/art/cursors/help.svg') 4 3, help;
+  --cursor-progress: url('/art/cursors/progress.svg') 4 3, progress;
+  --cursor-wait: url('/art/cursors/wait.svg') 16 16, wait;
+  --cursor-ew-resize: url('/art/cursors/ew-resize.svg') 16 16, ew-resize;
+  --cursor-ns-resize: url('/art/cursors/ns-resize.svg') 16 16, ns-resize;
+  --cursor-nwse-resize: url('/art/cursors/nwse-resize.svg') 16 16, nwse-resize;
+  --cursor-nesw-resize: url('/art/cursors/nesw-resize.svg') 16 16, nesw-resize;
+}
+
+/*
+ * The browser's own chrome in the game's look: cursors, scrollbars, text
+ * selection, the caret, focus rings and the text box resize grip. Lowest
+ * layer, so anything the UI sets itself wins.
+ */
+@layer chrome {
+  html {
+    cursor: var(--cursor-default);
+  }
+  a[href],
+  summary,
+  select,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  input:is([type='checkbox'], [type='radio'], [type='color'], [type='range']) {
+    cursor: var(--cursor-pointer);
+  }
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='color'],
+    [type='range'],
+    [type='button'],
+    [type='submit'],
+    [type='reset'],
+    [type='file']
+  ),
+  textarea,
+  [contenteditable]:not([contenteditable='false']) {
+    cursor: var(--cursor-text);
+    caret-color: var(--ui-gold-bright);
+  }
+  :disabled {
+    cursor: var(--cursor-not-allowed);
+  }
+  [aria-busy='true'] {
+    cursor: var(--cursor-progress);
+  }
+  ::selection {
+    background: rgba(168, 138, 94, 0.55);
+    color: #fff6df;
+  }
+  :focus-visible {
+    outline: 1px solid var(--ui-gold-bright);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars: a bronze rod in a dark groove. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(168, 138, 94, 0.14);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #5e4d36, #c9a96e 45%, #7a6342) padding-box;
+    box-shadow: inset 0 0 0 1px rgba(16, 12, 8, 0.6);
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    background: linear-gradient(180deg, #5e4d36, #c9a96e 45%, #7a6342) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, #7a6342, #e8d3a6 45%, #94733f) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:horizontal:hover {
+    background: linear-gradient(180deg, #7a6342, #e8d3a6 45%, #94733f) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: #e8d3a6 padding-box;
+  }
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-corner {
+    display: none;
+    background: transparent;
+  }
+  ::-webkit-resizer {
+    background: linear-gradient(
+      135deg,
+      transparent 50%,
+      #a88a5e 50%,
+      #a88a5e 60%,
+      transparent 60%,
+      transparent 70%,
+      #a88a5e 70%,
+      #a88a5e 80%,
+      transparent 80%
+    );
+  }
+  /* Firefox has no scrollbar parts to paint: the same colours, thin. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: #a88a5e rgba(0, 0, 0, 0.35);
+    }
+  }
+}
+/* A thinner scrollbar, for a strip that scrolls sideways (tabs) or a narrow rail. */
+@utility scrollbar-slim {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-width: 1px;
+  }
+}
 
 /* The kit's colours: shadcn's tokens, taken from the painted frames (see style.css :root). */
 :root {

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8c6"/><stop offset=".45" stop-color="#d6b880"/><stop offset="1" stop-color="#94733f"/></linearGradient>
+<linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a453d"/><stop offset="1" stop-color="#1f1c18"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2675c"/><stop offset="1" stop-color="#8e2620"/></linearGradient><g id="s"><path d="M4 3 L4 24.5 L9.2 19.6 L12.8 27.8 L16.4 26.2 L12.9 18.2 L20 18 Z"/></g></defs>
+<use xlink:href="#s" href="#s" transform="translate(1 1.3)" fill="#000" fill-opacity=".35" stroke="#000" stroke-opacity=".35" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="#100c08" stroke="#100c08" stroke-width="3.2" stroke-linejoin="round"/>
+<use xlink:href="#s" href="#s" fill="url(#b)"/>
+<path d="M5.4 6.2 L5.4 20.8 L8.6 17.8" fill="none" stroke="#fff6df" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/><g transform="translate(17 14) scale(.55)"><rect x="9" y="3" width="14" height="3" rx="1.2" fill="#d6b880" stroke="#100c08" stroke-width="2.4"/><rect x="9" y="26" width="14" height="3" rx="1.2" fill="#d6b880" stroke="#100c08" stroke-width="2.4"/><path d="M10.5 6 H21.5 Q21.5 12 16.8 16 Q21.5 20 21.5 26 H10.5 Q10.5 20 15.2 16 Q10.5 12 10.5 6 Z" fill="#f6e8c6" stroke="#100c08" stroke-width="2.4" stroke-linejoin="round"/></g></svg>
