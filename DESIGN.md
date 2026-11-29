@@ -98,6 +98,9 @@ gold only where the eye should go.
   inputs. 13 to 14 px in panels.
 - Numbers that change (HP, initiative, feet) keep a steady width where they
   line up.
+- Nothing a person reads or types in is under 11 px as drawn (mind the action
+  bar's `zoom` on short screens). Text fields are 16 px on a touch screen,
+  so phones do not zoom in when one is focused.
 
 ## Layout
 
@@ -106,10 +109,16 @@ gold only where the eye should go.
   - **Top strip** (top left): the top bar, then the GM's fight controls or the
     initiative order in what is left of the row up to the side panel; on
     screens under 1500 px they take a row of their own, right of the party.
-  - **Party** portraits down the left under the top bar.
+  - **Party** portraits down the left under the top bar (with the GM's
+    scene picker above them). The column starts where the top strip ends,
+    measured (`--left-top`, `ui/useLeftColumn.ts`), never at a fixed
+    `top`: the top bar can wrap and the fight controls drop to the left edge
+    on a narrow screen.
   - **Map tools** bottom left; rarely used tool groups fold behind a button.
+    The rail scrolls rather than reach up over the party (`--left-bottom`).
   - **Side panel** full height on the right (320 px), foldable to its icons.
-  - **Action bar** bottom centre.
+  - **Action bar** bottom centre; compact by default under 720 px tall or
+    1360 px wide, where the full bar would cover the chat box.
 - Anything that floats over the table is a kit `Window` or `Dialog`
   (drag, roll up, resize, place remembered), never a fixed panel of its own.
 - A selection shows its controls where they are asked for (right-click menu,
@@ -139,6 +148,17 @@ not from CSS borders.
 - **Popover** for a short choice off a button (Rest, Request check).
 - **Separator** before destructive entries in a menu.
 - Icons are lucide, one stroke weight; never emoji or Unicode glyphs as icons.
+- **Sizes for hands:** every control is at least 24 px to hit. Small ones
+  that stand apart (tick boxes, icon buttons, pips) keep their look and take
+  the `hit-area` utility; never in a list of rows or at a scrolling list's
+  edge, where the frame reaches the neighbours or makes the list scroll. On a
+  touch screen (`pointer-coarse:`) the kit's fields, buttons, toggles and
+  tabs grow to about 40 px by themselves; a custom height on one of them
+  needs its own `pointer-coarse:` size where it must stay small.
+- Every field has a name a screen reader reads: a `<label>`, `aria-label`,
+  or a kit `Slider`'s `aria-label` (it passes it to the thumbs). A placeholder
+  is not a name. `e2e/specs/controls.spec.ts` checks the sheet, side panel
+  and settings.
 
 ## Do's and Don'ts
 

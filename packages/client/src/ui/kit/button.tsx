@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-display tracking-wide transition-[color,background-color,border-color,box-shadow] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-display tracking-wide transition-[color,background-color,border-color,box-shadow] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring/60 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -27,12 +27,13 @@ const buttonVariants = cva(
           "size-8 bg-[url('/art/ui/close-button.webp')] bg-contain bg-center bg-no-repeat text-[0px] hover:brightness-125",
       },
       size: {
-        default: 'h-8 px-3.5 text-sm',
-        sm: 'h-7 px-2.5 text-xs',
-        lg: 'h-9 px-5 text-base',
+        default: 'h-8 px-3.5 text-sm pointer-coarse:h-10',
+        sm: 'h-7 px-2.5 text-xs pointer-coarse:h-9',
+        lg: 'h-9 px-5 text-base pointer-coarse:h-10',
         xl: 'h-11 px-6 text-lg',
-        icon: 'size-7',
-        'icon-sm': 'size-6',
+        // Icon buttons stay small to the eye with a 24 px hit area; on a touch screen they grow to a finger's size.
+        icon: 'size-7 pointer-coarse:size-10',
+        'icon-sm': 'hit-area size-6 pointer-coarse:size-9',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

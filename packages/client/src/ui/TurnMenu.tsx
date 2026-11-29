@@ -36,7 +36,7 @@ export function TurnMenu({ session, token, initiative, open, onOpenChange }: Men
           variant="outline"
           size="sm"
           data-slot="initiative-badge"
-          className="absolute -top-1.5 -right-1.5 z-10 h-5 min-w-5 rounded-full px-1 text-[10px] leading-none"
+          className="absolute -top-1.5 -right-1.5 z-10 h-5 min-w-5 rounded-full px-0.5 text-[11px] leading-none pointer-coarse:h-5"
           title={t('fight.editInitiative', { name })}
           aria-label={t('fight.editInitiative', { name })}
         >

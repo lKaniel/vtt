@@ -10,7 +10,11 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn('inline-flex w-full items-center border-b border-border', className)}
+      // Tabs that do not fit a narrow window scroll sideways rather than squeeze or wrap.
+      className={cn(
+        'inline-flex w-full items-center overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:thin]',
+        className,
+      )}
       {...props}
     />
   );
@@ -21,7 +25,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        '-mb-px flex flex-1 cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent px-3 pt-1 pb-2 font-display text-sm tracking-wider text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none data-[state=active]:border-gold data-[state=active]:text-gold-bright [&_svg]:size-3.5',
+        '-mb-px flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-t-sm border-b-2 border-transparent px-3 pt-1 pb-2 font-display text-sm tracking-wider whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset pointer-coarse:min-h-10 data-[state=active]:border-gold data-[state=active]:text-gold-bright [&_svg]:size-3.5',
         className,
       )}
       {...props}

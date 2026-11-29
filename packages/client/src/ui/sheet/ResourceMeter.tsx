@@ -55,7 +55,7 @@ function Pips({ resource, onChange }: Readonly<PipProps>) {
       <Button
         key={k}
         variant="ghost"
-        className={cn(cls(k), 'size-3 rounded-none p-0')}
+        className={cn(cls(k), 'hit-area size-3 rounded-none p-0')}
         aria-label={`${name} ${k + 1}`}
         onClick={() => onChange(pipLeft(k, left))}
       />

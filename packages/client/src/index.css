@@ -167,6 +167,29 @@
 @utility art-card {
   border-image: url('/art/ui/seat-card.webp') 40 fill / 7px stretch;
 }
+/*
+ * A small control (a tick box, an icon button) that is easier to hit than it
+ * looks: an invisible frame around it at least 24 px square. Only for
+ * controls that stand apart; in a list of rows the frames would reach into
+ * the neighbours, and at a scrolling list's edge they would make it scroll.
+ * On a touch screen the controls themselves grow instead (pointer-coarse).
+ */
+@utility hit-area {
+  &::after {
+    content: '';
+    position: absolute;
+    top: min(0px, calc((100% - var(--hit, 24px)) / 2));
+    bottom: min(0px, calc((100% - var(--hit, 24px)) / 2));
+    left: min(0px, calc((100% - var(--hit, 24px)) / 2));
+    right: min(0px, calc((100% - var(--hit, 24px)) / 2));
+  }
+}
+/* The frame needs its control positioned; this low layer gives way to any placement set elsewhere. */
+@layer pressable {
+  .hit-area {
+    position: relative;
+  }
+}
 /* The quiet frame: a bronze hairline on dark glass, for everyday buttons. */
 @utility art-hairline {
   background: rgba(10, 9, 8, 0.35);

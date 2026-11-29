@@ -160,9 +160,10 @@ export function MapTools({ session }: Readonly<{ session: Session }>) {
   const [sceneTools, setSceneTools] = useState(loadSceneTools);
   const modes = modeList().filter((m) => session.editor.canUseMode(m.mode));
   return (
-    <div className="map-tools">
+    // On a phone the rail stands under the party, clear of the action bar and the tabs along the bottom.
+    <div className="map-tools phone:top-[calc(var(--left-top,50px)+72px)] phone:bottom-auto phone:items-start">
       <div
-        className="map-tools-rail frame"
+        className="map-tools-rail frame max-h-[calc(100dvh-var(--left-bottom,300px)-16px)] overflow-y-auto [scrollbar-width:thin] phone:max-h-[calc(100dvh-var(--left-top,50px)-72px-var(--phone-nav)-240px)]"
         role="toolbar"
         aria-label={t('mapTools.editorMode')}
         aria-orientation="vertical"
@@ -173,7 +174,7 @@ export function MapTools({ session }: Readonly<{ session: Session }>) {
             pressed={session.editor.mode === mode}
             title={key ? `${label}: ${hint} (${key})` : `${label}: ${hint}`}
             aria-label={label}
-            className="w-7 px-0 [&_svg]:size-4"
+            className="w-7 px-0 pointer-coarse:size-9 [&_svg]:size-4"
             onPressedChange={() => session.editor.setMode(mode)}
           >
             <Icon />
@@ -184,7 +185,7 @@ export function MapTools({ session }: Readonly<{ session: Session }>) {
             pressed={sceneTools}
             title={t('mapTools.sceneToolsHint')}
             aria-label={t('mapTools.sceneTools')}
-            className="mt-1 w-7 px-0 [&_svg]:size-4"
+            className="mt-1 w-7 px-0 pointer-coarse:size-9 [&_svg]:size-4"
             onPressedChange={(on) => {
               setSceneTools(on);
               saveSceneTools(on);
@@ -205,7 +206,7 @@ function ModeTools({ session, sceneTools }: Readonly<{ session: Session; sceneTo
   const gm = session.isGm();
   const tools = toolList()[session.editor.mode];
   return (
-    <div className="map-tools-more frame">
+    <div className="map-tools-more frame phone:max-h-[calc(100dvh-var(--left-top,50px)-72px-var(--phone-nav)-240px)] phone:max-w-[calc(100vw-72px)] phone:overflow-y-auto">
       {tools && (
         <div className="map-tools-row" role="toolbar" aria-label={t('mapTools.tool')}>
           {tools.map(({ tool, label, hint }) => (

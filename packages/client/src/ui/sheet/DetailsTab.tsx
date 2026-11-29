@@ -218,6 +218,7 @@ function Defenses({ value, update, sheet, edit }: Readonly<SheetProps>) {
                   key={listText(value.stats?.[key])}
                   className="h-7 text-sm"
                   defaultValue={listText(value.stats?.[key])}
+                  aria-label={t(`sheet.${key}`)}
                   placeholder={listText(sheet[key]) || t('sheet.defensesHint')}
                   onBlur={(e) => update((d) => setStat(d, key, parseList(e.target.value)), true)}
                 />

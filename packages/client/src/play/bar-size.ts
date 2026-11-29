@@ -1,7 +1,7 @@
 // The action bar comes in two sizes: the full painted bar (three rows of ten
 // tiles) and a compact strip that shows one row at a time and pages through
-// the others. The choice is remembered per browser; a short screen starts
-// compact.
+// the others. The choice is remembered per browser; a short or narrow screen
+// starts compact.
 
 export type BarSize = 'full' | 'compact';
 
@@ -27,9 +27,13 @@ export function barRow<T>(slots: readonly T[], row: number): (T | null)[] {
   return cut;
 }
 
-/** Compact on a screen under 720 px tall, where the full bar covers half the map. */
-export function defaultBarSize(height: number): BarSize {
-  return height < 720 ? 'compact' : 'full';
+/**
+ * Compact on a screen under 720 px tall, where the full bar covers half the
+ * map, and under 1360 px wide, where it reaches over the side panel's chat
+ * box and the map tools.
+ */
+export function defaultBarSize(height: number, width: number): BarSize {
+  return height < 720 || width < 1360 ? 'compact' : 'full';
 }
 
 export function loadBarSize(): BarSize {
@@ -39,7 +43,7 @@ export function loadBarSize(): BarSize {
   } catch {
     // Storage may be blocked; fall back to the screen's default.
   }
-  return defaultBarSize(globalThis.innerHeight);
+  return defaultBarSize(globalThis.innerHeight, globalThis.innerWidth);
 }
 
 export function saveBarSize(size: BarSize): void {
