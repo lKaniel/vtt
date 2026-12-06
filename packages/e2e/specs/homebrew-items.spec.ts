@@ -27,9 +27,9 @@ async function openOrrin(page: Page) {
 
 const homebrew = (page: Page, id: string) => page.evaluate((id) => vtt.docs('homebrew').find((d) => d.id === id), id);
 
-test('the GM makes a campaign item and drags it onto a sheet', async ({ page }) => {
+test('the GM makes a campaign item and gives it from the Compendium', async ({ page }) => {
   await atTable(page, GM);
-  const sheet = await openOrrin(page);
+  await openOrrin(page);
   await page.getByRole('tab', { name: 'Compendium' }).click();
   await page.getByRole('button', { name: 'Homebrew' }).click();
   await page.getByRole('textbox', { name: 'New item name' }).fill('Moon Lantern');
@@ -43,7 +43,9 @@ test('the GM makes a campaign item and drags it onto a sheet', async ({ page }) 
   await page.getByRole('button', { name: 'Homebrew' }).click();
   await page.getByRole('button', { name: 'Gear', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Search gear…' }).fill('moon lantern');
-  await page.getByRole('listitem').filter({ hasText: 'Moon Lantern' }).first().dragTo(sheet);
+  // Like any book item (dragging it is covered in compendium.spec): open it and give it to the selected Orrin.
+  await page.getByRole('listitem').filter({ hasText: 'Moon Lantern' }).first().click();
+  await page.getByRole('button', { name: 'Give to Orrin' }).click();
   await expect
     .poll(() => page.evaluate(() => vtt.token('orrin')?.inventory?.map((e) => e.item)))
     .toContain('moon-lantern');
