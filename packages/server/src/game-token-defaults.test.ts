@@ -69,6 +69,24 @@ describe('new token defaults', () => {
     expect(store.tokens.get('hero')!.ownership).toMatchObject({ default: 'none', ana: 'owner' });
   });
 
+  it('links new creatures to their actor unless the GM turns it off; owned ones stay linked', () => {
+    const gm = seat('gm');
+    const wolf = { id: 'wolf', name: 'Wolf', size: 1, color: '#888888', speed: 40 };
+    gm.receive({ t: 'saveActor', actor: wolf });
+    expect(store.actors.get('wolf')!.linked).toBeUndefined();
+    gm.receive({ t: 'gameSettings', settings: { tokenLinked: 'off' } });
+    gm.receive({ t: 'saveActor', actor: { ...wolf, id: 'wolf-2' } });
+    const pet = { ...wolf, id: 'pet', ownership: { default: 'none', ana: 'owner' } };
+    gm.receive({ t: 'saveActor', actor: pet });
+    expect(errors(gm)).toEqual([]);
+    expect(store.actors.get('wolf-2')!.linked).toBe(false);
+    expect(store.actors.get('pet')!.linked).toBeUndefined();
+    gm.receive({ t: 'spawn', from: { kind: 'actor', id: 'wolf-2' }, at: [950, 950] });
+    expect(errors(gm)).toEqual([]);
+    const placed = [...store.tokens.values()].find((t) => t.actor === 'wolf-2');
+    expect(placed?.linked).toBe(false);
+  });
+
   it('is the GM’s alone', () => {
     const ana = seat('ana');
     ana.receive({ t: 'applyTokenDefaults' });

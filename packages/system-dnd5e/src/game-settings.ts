@@ -18,6 +18,8 @@ export const GameSettingsSchema = z
     tokenOwnership: z.enum(['none', 'limited', 'observer']).default('none'),
     tokenName: DisplayModeSchema.default('owner'),
     tokenBars: DisplayModeSchema.default('never'),
+    /** off: new creatures no seat owns start unlinked (each token its own copy), like monsters. */
+    tokenLinked: z.enum(['on', 'off']).default('on'),
   })
   .strict();
 export type GameSettings = z.infer<typeof GameSettingsSchema>;

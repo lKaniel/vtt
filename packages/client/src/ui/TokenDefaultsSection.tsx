@@ -6,10 +6,10 @@ import { SelectField } from './kit/select.tsx';
 import { modeOptions } from './sheet/SheetLook.tsx';
 
 // The GM's new token defaults in the game settings (token-defaults.ts in the
-// system): everyone's ownership level and when name and bars show on new
-// actors and tokens, and a button that sets them on everything already there.
+// system): everyone's ownership level, when name and bars show and whether
+// they link to their actor on new actors and tokens, and a button that sets them on everything already there.
 
-type TokenDefaults = Pick<GameSettings, 'tokenOwnership' | 'tokenName' | 'tokenBars'>;
+type TokenDefaults = Pick<GameSettings, 'tokenOwnership' | 'tokenName' | 'tokenBars' | 'tokenLinked'>;
 
 const LEVELS: readonly [GameSettings['tokenOwnership'], MessageKey][] = [
   ['none', 'tokenTab.none'],
@@ -64,6 +64,15 @@ export function TokenDefaultsSection({
         value={value.tokenBars}
         options={modes}
         onChange={(v) => onChange({ tokenBars: v as TokenDefaults['tokenBars'] })}
+      />
+      <Row
+        label={t('settings.tokenLinked')}
+        value={value.tokenLinked}
+        options={[
+          { value: 'on', label: t('settings.tokenLinked.on') },
+          { value: 'off', label: t('settings.tokenLinked.off') },
+        ]}
+        onChange={(v) => onChange({ tokenLinked: v as TokenDefaults['tokenLinked'] })}
       />
       <Button
         variant="outline"
