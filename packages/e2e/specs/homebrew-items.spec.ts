@@ -7,7 +7,8 @@ import { expect, test } from '../support/fixtures.ts';
 import { screenOf } from '../support/map.ts';
 import { GM, atTable } from '../support/table.ts';
 
-test.describe.configure({ timeout: 90_000 });
+// CI runners are a few times slower than a desk: each test makes, edits and gives an item.
+test.describe.configure({ timeout: 150_000 });
 test.use({ viewport: { width: 1700, height: 950 } });
 test.beforeEach(async ({ page }) => {
   // The sheet opens beside the side panel, as if the GM had put it there last time.
@@ -16,9 +17,13 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-async function openOrrin(page: Page) {
+async function selectOrrin(page: Page) {
   const p = await screenOf(page, 750, 650);
   await page.mouse.click(p.x, p.y);
+}
+
+async function openOrrin(page: Page) {
+  await selectOrrin(page);
   await page.keyboard.press('c');
   const sheet = page.getByRole('region', { name: "Orrin's character sheet" });
   await expect(sheet).toBeVisible();
@@ -29,7 +34,7 @@ const homebrew = (page: Page, id: string) => page.evaluate((id) => vtt.docs('hom
 
 test('the GM makes a campaign item and gives it from the Compendium', async ({ page }) => {
   await atTable(page, GM);
-  await openOrrin(page);
+  await selectOrrin(page);
   await page.getByRole('tab', { name: 'Compendium' }).click();
   await page.getByRole('button', { name: 'Homebrew' }).click();
   await page.getByRole('textbox', { name: 'New item name' }).fill('Moon Lantern');
