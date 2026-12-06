@@ -61,6 +61,9 @@ export const EN_BITS = {
   'settings.tokens': 'New tokens',
   'settings.tokensHint': 'What new actors and tokens start with; each sheet can still change its own.',
   'settings.tokenOwnership': 'Everyone else',
+  'settings.tokenLinked': 'Linked to actor',
+  'settings.tokenLinked.on': 'Yes, unless a monster',
+  'settings.tokenLinked.off': 'No, each token its own copy',
   'settings.tokensApply': 'Set on every token now',
   'settings.tokensApplyHint':
     'Sets these on every actor and token already in the game. Players keep the creatures they own.',
