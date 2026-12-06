@@ -4,6 +4,7 @@ import { blankClass } from '../content/homebrew-edit.ts';
 import type { Session } from '../session/session.ts';
 import { ClassEditor } from './ClassEditor.tsx';
 import { NewHomebrew } from './HomebrewNew.tsx';
+import { HomebrewItems } from './HomebrewItems.tsx';
 import { HomebrewSkills } from './HomebrewSkills.tsx';
 import { HomebrewSpells } from './HomebrewSpells.tsx';
 import { Button } from './kit/button.tsx';
@@ -51,6 +52,7 @@ export function HomebrewPanel({ session }: Readonly<{ session: Session }>) {
       </ul>
       {!docs.length && <p className="muted">{t('homebrew.none')}</p>}
       <p className="muted lib-hint">{t('homebrew.hint')}</p>
+      <HomebrewItems session={session} />
       <HomebrewSpells session={session} />
       <HomebrewSkills session={session} />
       {editing && <ClassEditor key={editing.id} session={session} doc={editing} onClose={() => setOpen(undefined)} />}

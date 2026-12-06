@@ -13,6 +13,7 @@ export function NewHomebrew({
   button,
   onCreate,
   children,
+  idFor = slugify,
 }: Readonly<{
   session: Session;
   label: string;
@@ -20,9 +21,11 @@ export function NewHomebrew({
   onCreate: (id: string, name: string) => void;
   /** More fields between the name and the button (a skill's ability). */
   children?: ReactNode;
+  /** The id a name gets (default: the name as a slug, which must be free). */
+  idFor?: (name: string) => string;
 }>) {
   const [name, setName] = useState('');
-  const id = slugify(name);
+  const id = name.trim() ? idFor(name.trim()) : '';
   const free = !!id && !session.docs.get('homebrew', id);
   const create = () => {
     if (!free) return;

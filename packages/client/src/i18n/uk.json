@@ -2022,5 +2022,15 @@
   "formula.known.damage": "Вона читає типи шкоди та str, dex, con, int, wis, cha, mod, prof, level.",
   "formula.known.hit": "Вона читає str, dex, con, int, wis, cha, mod, prof, level.",
   "formula.known.typed": "Після кожної частини назвіть тип шкоди, напр. 2d6 poison.",
-  "formula.known.dice": "Пишіть лише кістки й числа, напр. 2d6+3."
+  "formula.known.dice": "Пишіть лише кістки й числа, напр. 2d6+3.",
+  "compendium.items": "Предмети кампанії",
+  "compendium.itemName": "Назва нового предмета",
+  "compendium.newItem": "Новий предмет",
+  "compendium.noItems": "Предметів кампанії ще немає. Створені тут один раз, вони перетягуються на будь-яку істоту чи аркуш, як книжкові.",
+  "compendium.deleteItem": "Видалити {name}",
+  "compendium.itemHint": "Доступно гравцям: кожен аркуш із цим предметом читає його звідси, тож зміна доходить до всіх.",
+  "compendium.saveItem": "Зберегти предмет",
+  "own.toCompendium": "Зберегти в компендіум",
+  "own.toCompendiumHint": "Скопіювати в Компендіум › Саморобки, відкрито для гравців, щоб перетягувати на інших істот",
+  "own.savedToCompendium": "Збережено як {name} у Компендіум › Саморобки."
 }

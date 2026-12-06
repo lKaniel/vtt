@@ -51,6 +51,15 @@ export const EN_COMPENDIUM = {
   'compendium.addToActors': 'Add to Actors',
   'compendium.giveTo': 'Give to {name}',
   'compendium.selectToGive': 'Select a creature to give it',
+  'compendium.items': 'Campaign items',
+  'compendium.itemName': 'New item name',
+  'compendium.newItem': 'New item',
+  'compendium.noItems':
+    'No campaign items yet. Made once here, they are dragged onto any creature or sheet like book items.',
+  'compendium.deleteItem': 'Delete {name}',
+  'compendium.itemHint':
+    'Shared with the players: every sheet that holds it reads it from here, so a change reaches them all.',
+  'compendium.saveItem': 'Save item',
   'compendium.spells': 'Campaign spells',
   'compendium.spellName': 'New spell name',
   'compendium.newSpell': 'New spell',

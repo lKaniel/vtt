@@ -2022,5 +2022,15 @@
   "formula.known.damage": "Она читает типы урона и str, dex, con, int, wis, cha, mod, prof, level.",
   "formula.known.hit": "Она читает str, dex, con, int, wis, cha, mod, prof, level.",
   "formula.known.typed": "После каждой части назовите тип урона, напр. 2d6 poison.",
-  "formula.known.dice": "Пишите только кости и числа, напр. 2d6+3."
+  "formula.known.dice": "Пишите только кости и числа, напр. 2d6+3.",
+  "compendium.items": "Предметы кампании",
+  "compendium.itemName": "Название нового предмета",
+  "compendium.newItem": "Новый предмет",
+  "compendium.noItems": "Предметов кампании пока нет. Созданные здесь один раз, они перетаскиваются на любое существо или лист, как книжные.",
+  "compendium.deleteItem": "Удалить {name}",
+  "compendium.itemHint": "Доступно игрокам: каждый лист с этим предметом читает его отсюда, так что изменение доходит до всех.",
+  "compendium.saveItem": "Сохранить предмет",
+  "own.toCompendium": "Сохранить в компендиум",
+  "own.toCompendiumHint": "Скопировать в Компендиум › Самоделки, открыто для игроков, чтобы перетаскивать на других существ",
+  "own.savedToCompendium": "Сохранено как {name} в Компендиум › Самоделки."
 }
