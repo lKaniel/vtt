@@ -25,7 +25,7 @@ export function HomebrewPanel({ session }: Readonly<{ session: Session }>) {
   };
   const editing = open ? session.docs.get('homebrew', open) : undefined;
   return (
-    <div className="flex flex-col gap-2" data-slot="homebrew">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1" data-slot="homebrew">
       <NewHomebrew session={session} label={t('homebrew.newName')} button={t('homebrew.new')} onCreate={create} />
       <ul className="rows">
         {docs.map((doc) => (
