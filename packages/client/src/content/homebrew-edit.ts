@@ -1,5 +1,13 @@
 import { freeId, slugify } from '@vtt/core';
-import { type Class, ClassSchema, type LevelTable, type Spell, SpellSchema } from '@vtt/system-dnd5e';
+import {
+  type Class,
+  ClassSchema,
+  type Item,
+  ItemSchema,
+  type LevelTable,
+  type Spell,
+  SpellSchema,
+} from '@vtt/system-dnd5e';
 
 // The GM's homebrew class editor: level tables written as text, a class to
 // start from, and the options a character of the class still has to pick.
@@ -73,4 +81,37 @@ export function spellPatch(doc: Record<string, unknown>, spell: Spell): Record<s
   const gone = Object.keys(doc).filter((k) => !DOC_FIELDS.has(k) && fields[k] === undefined);
   const kept = Object.entries(fields).filter(([, v]) => v !== undefined);
   return { ...Object.fromEntries(kept), ...Object.fromEntries(gone.map((k) => [k, null])) };
+}
+
+/** A new homebrew item document: plain gear, its own fields under `item` (homebrew.ts). */
+export function blankItem(id: string, name: string): { id: string; kind: 'item'; name: string; item: Partial<Item> } {
+  return { id, kind: 'item', name, item: { type: 'gear', weight: 0 } };
+}
+
+/** A homebrew document's item, or blank gear named like it when it doesn't read as one. */
+export function itemOfDoc(doc: { id: string; name?: unknown } & Record<string, unknown>): Item {
+  const name = typeof doc.name === 'string' ? doc.name : doc.id;
+  const fields = doc.item && typeof doc.item === 'object' ? doc.item : {};
+  const parsed = ItemSchema.safeParse({ ...fields, id: doc.id, name });
+  return parsed.success ? parsed.data : ItemSchema.parse({ id: doc.id, name, type: 'gear' });
+}
+
+/** The edited item as one patch of its document: its name, and the rest as the whole new `item`. */
+export function itemPatch(item: Item): { name: string; item: Record<string, unknown> } {
+  const { id: _id, name, ...fields } = item;
+  return { name, item: fields };
+}
+
+/**
+ * Something made on a sheet as a new homebrew document of the game's
+ * compendium, under an id from its name that `taken` doesn't hold.
+ */
+export function homebrewFrom(
+  kind: 'item' | 'spell',
+  entry: Item | Spell,
+  taken: (id: string) => boolean,
+): { id: string; kind: string; name: string } & Record<string, unknown> {
+  const id = freeId(slugify(entry.name) || kind, taken, { bare: true });
+  if (kind === 'spell') return { ...entry, id, kind };
+  return { id, kind, name: entry.name, item: itemPatch(entry as Item).item };
 }

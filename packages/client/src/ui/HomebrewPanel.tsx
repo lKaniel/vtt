@@ -4,6 +4,7 @@ import { blankClass } from '../content/homebrew-edit.ts';
 import type { Session } from '../session/session.ts';
 import { ClassEditor } from './ClassEditor.tsx';
 import { NewHomebrew } from './HomebrewNew.tsx';
+import { HomebrewItems } from './HomebrewItems.tsx';
 import { HomebrewSkills } from './HomebrewSkills.tsx';
 import { HomebrewSpells } from './HomebrewSpells.tsx';
 import { Button } from './kit/button.tsx';
@@ -24,7 +25,7 @@ export function HomebrewPanel({ session }: Readonly<{ session: Session }>) {
   };
   const editing = open ? session.docs.get('homebrew', open) : undefined;
   return (
-    <div className="flex flex-col gap-2" data-slot="homebrew">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1" data-slot="homebrew">
       <NewHomebrew session={session} label={t('homebrew.newName')} button={t('homebrew.new')} onCreate={create} />
       <ul className="rows">
         {docs.map((doc) => (
@@ -51,6 +52,7 @@ export function HomebrewPanel({ session }: Readonly<{ session: Session }>) {
       </ul>
       {!docs.length && <p className="muted">{t('homebrew.none')}</p>}
       <p className="muted lib-hint">{t('homebrew.hint')}</p>
+      <HomebrewItems session={session} />
       <HomebrewSpells session={session} />
       <HomebrewSkills session={session} />
       {editing && <ClassEditor key={editing.id} session={session} doc={editing} onClose={() => setOpen(undefined)} />}

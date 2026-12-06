@@ -1,11 +1,15 @@
-import { choicesDue, homebrewIssues, SpellSchema } from '@vtt/system-dnd5e';
+import { choicesDue, homebrewIssues, ItemSchema, SpellSchema } from '@vtt/system-dnd5e';
 import { describe, expect, it } from 'vitest';
 import {
   blankClass,
+  blankItem,
   blankSpell,
   classOfDoc,
   classPatch,
   freshId,
+  homebrewFrom,
+  itemOfDoc,
+  itemPatch,
   levelTableText,
   parseLevelTable,
   spellOfDoc,
@@ -108,5 +112,51 @@ describe('homebrew spells', () => {
     expect(patch).not.toHaveProperty('ownership');
     expect(patch).not.toHaveProperty('rev');
     expect(spellOfDoc(doc as never).area).toEqual({ shape: 'cone', size: 15, width: 5 });
+  });
+});
+
+describe('homebrew items', () => {
+  it('starts an item the rules accept, kept under the document’s `item`', () => {
+    const doc = blankItem('moon-lantern', 'Moon Lantern');
+    expect(doc).toMatchObject({ id: 'moon-lantern', kind: 'item', name: 'Moon Lantern', item: { type: 'gear' } });
+    expect(homebrewIssues(doc)).toEqual([]);
+    expect(itemOfDoc({ ...doc, type: 'homebrew', rev: 0 })).toMatchObject({
+      id: 'moon-lantern',
+      name: 'Moon Lantern',
+      type: 'gear',
+      weight: 0,
+    });
+  });
+
+  it('reads an unreadable document as a blank item, and patches name and item in one go', () => {
+    expect(itemOfDoc({ id: 'x', type: 'homebrew', rev: 1, kind: 'item', name: 'X', item: { type: 'boat' } })).toEqual(
+      expect.objectContaining({ id: 'x', name: 'X', type: 'gear' }),
+    );
+    const sword = ItemSchema.parse({
+      id: 'x',
+      name: 'Glass Sword',
+      type: 'weapon',
+      category: 'martial',
+      kind: 'melee',
+      damage: { dice: '1d8', type: 'slashing' },
+      properties: [],
+    });
+    const patch = itemPatch(sword);
+    expect(patch.name).toBe('Glass Sword');
+    expect(patch.item).toMatchObject({ type: 'weapon', weight: 0 });
+    expect(patch.item).not.toHaveProperty('id');
+    expect(patch.item).not.toHaveProperty('name');
+  });
+
+  it('copies something made on a sheet into a homebrew document under a free id', () => {
+    const own = ItemSchema.parse({ id: 'new-item', name: 'Dagger', type: 'gear' });
+    const taken = new Set(['dagger']);
+    const doc = homebrewFrom('item', own, (id) => taken.has(id));
+    expect(doc).toMatchObject({ id: 'dagger-2', kind: 'item', name: 'Dagger', item: { type: 'gear' } });
+    expect(homebrewIssues(doc)).toEqual([]);
+    const spell = blankSpell('new-spell', 'Sun Glare');
+    const copied = homebrewFrom('spell', spell, () => false);
+    expect(copied).toMatchObject({ id: 'sun-glare', kind: 'spell', name: 'Sun Glare', level: 1 });
+    expect(homebrewIssues(copied)).toEqual([]);
   });
 });

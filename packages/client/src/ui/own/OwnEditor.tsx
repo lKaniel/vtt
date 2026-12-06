@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { PencilIcon, PlusIcon } from 'lucide-react';
+import { LibraryIcon, PencilIcon, PlusIcon } from 'lucide-react';
 import { changeOwn, type Feature, type Item, makeOwn, type OwnKind, type Spell } from '@vtt/system-dnd5e';
 import { Button } from '../kit/button.tsx';
 import type { Update } from '../sheet-model.ts';
@@ -10,6 +10,8 @@ import { SpellForm } from './SpellForm.tsx';
 import type { Draft } from '../sheet-model.ts';
 import { t } from '../../i18n/index.ts';
 import type { Session } from '../../session/session.ts';
+import { homebrewFrom } from '../../content/homebrew-edit.ts';
+import { homebrewIdTaken } from '../../content/homebrew-ids.ts';
 
 /** Which own entry is open in the editor. */
 interface Editing {
@@ -48,6 +50,9 @@ function OwnEditor({
           <DialogTitle>{t('own.editTitle', { kind: t(TITLES[editing.kind]), name: entry.name })}</DialogTitle>
           <DialogDescription>{t('own.editHint')}</DialogDescription>
           <OwnForm editing={editing} entry={entry} update={update} session={session} extras={extras} />
+          {session?.isGm() && editing.kind !== 'feature' && (
+            <ToCompendium key={entry.id} session={session} kind={editing.kind} entry={entry as Item | Spell} />
+          )}
         </DialogContent>
       )}
     </Dialog>
@@ -72,6 +77,36 @@ function OwnForm({
   if (editing.kind === 'spell')
     return <SpellForm key={entry.id} spell={entry as Spell} onSave={save} extra={extras?.spell?.(entry as Spell)} />;
   return <FeatureForm key={entry.id} feature={entry as Feature} onSave={save} />;
+}
+
+/**
+ * The GM's "Save to compendium": a copy of this sheet's item or spell
+ * becomes one of the game's own (Compendium > Homebrew), shared, to drag
+ * onto any other creature instead of making it again.
+ */
+function ToCompendium({
+  session,
+  kind,
+  entry,
+}: Readonly<{ session: Session; kind: 'item' | 'spell'; entry: Item | Spell }>) {
+  const [saved, setSaved] = useState<string>();
+  const save = () => {
+    const doc = homebrewFrom(kind, entry, homebrewIdTaken(session, kind));
+    session.journal.createHomebrew({ ...doc, ownership: { default: 'observer' } });
+    setSaved(doc.name);
+  };
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {saved && (
+        <span className="muted text-xs" role="status">
+          {t('own.savedToCompendium', { name: saved })}
+        </span>
+      )}
+      <Button variant="outline" size="sm" title={t('own.toCompendiumHint')} onClick={save}>
+        <LibraryIcon /> {t('own.toCompendium')}
+      </Button>
+    </div>
+  );
 }
 
 /**
